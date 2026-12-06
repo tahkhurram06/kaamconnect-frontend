@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ShieldCheck, Clock, XCircle, Info } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
-import { Button, Card, Field, ImageInput, Input, Select, StatusBadge } from './ui.jsx';
+import { Button, Card, Field, ImageInput, Input, StatusBadge } from './ui.jsx';
+import { CustomSelect } from './Pickers.jsx';
 import { validators } from '../utils/format.js';
 
 const NOTE = 'Frontend-only workflow. Our team reviews your documents manually. They are not checked automatically against any government database.';
@@ -120,7 +121,7 @@ export default function VerificationForm({ role }) {
             <>
               <Field label="Driving licence number" error={e.licence}><Input disabled={locked} value={f.licence} onChange={set('licence')} /></Field>
               <Field label="Vehicle registration" error={e.vehicleReg}><Input disabled={locked} value={f.vehicleReg} onChange={set('vehicleReg')} placeholder="KHI-1234" /></Field>
-              <Field label="Vehicle type"><Select disabled={locked} value={f.vehicleType} onChange={set('vehicleType')}>{['Suzuki Pickup', 'Mazda', 'Shehzore', 'Truck'].map((t) => <option key={t}>{t}</option>)}</Select></Field>
+              <Field label="Vehicle type"><CustomSelect disabled={locked} value={f.vehicleType} onChange={(v) => setF((old) => ({ ...old, vehicleType: v }))} options={['Suzuki Pickup', 'Mazda', 'Shehzore', 'Truck']} /></Field>
             </>
           )}
           {role === 'worker' && <div><ImageInput label="Selfie" value={f.selfie} onChange={(x) => !locked && setF({ ...f, selfie: x })} onError={toast.error} />{e.selfie && <p role="alert" className="mt-1 text-xs font-bold text-red-700 dark:text-red-400">{e.selfie}</p>}</div>}

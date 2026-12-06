@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import ItemTracker from "../../components/ItemTracker.jsx";
-import { Button, EmptyState, Select, Skeleton } from "../../components/ui.jsx";
+import { Button, EmptyState, Skeleton } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 
 export default function QRPage() {
   const { getMyBookings } = useApp();
@@ -65,19 +66,16 @@ export default function QRPage() {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <Select
+        <CustomSelect
           className="w-auto"
           aria-label="Booking"
           value={bk}
-          onChange={(e) => setBk(e.target.value)}
-        >
-          <option value="all">All bookings</option>
-          {mine.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.id}
-            </option>
-          ))}
-        </Select>
+          onChange={setBk}
+          options={[
+            { value: "all", label: "All bookings" },
+            ...mine.map((b) => ({ value: b.id, label: b.id })),
+          ]}
+        />
       </div>
       {items.length ? (
         <ItemTracker items={items} role="customer" />

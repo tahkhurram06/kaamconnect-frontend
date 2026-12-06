@@ -7,9 +7,9 @@ import {
   Card,
   Field,
   Input,
-  Select,
   StatusBadge,
 } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 import { ROLE_LABEL, initials, validators } from "../../utils/format.js";
 
 export default function Profile() {
@@ -97,11 +97,15 @@ export default function Profile() {
             <Input value={user.email} disabled />
           </Field>
           <Field label="Gender">
-            <Select value={f.gender} onChange={set("gender")}>
-              <option value="">Prefer not to say</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-            </Select>
+            <CustomSelect
+              value={f.gender}
+              onChange={(v) => setF({ ...f, gender: v })}
+              options={[
+                { value: "", label: "Prefer not to say" },
+                { value: "female", label: "Female" },
+                { value: "male", label: "Male" },
+              ]}
+            />
           </Field>
           <Field label="Address" className="sm:col-span-2">
             <Input value={f.address} onChange={set("address")} />
@@ -109,12 +113,12 @@ export default function Profile() {
           {user.role === "driver" && (
             <>
               <Field label="Vehicle type">
-                <Select value={f.vType} onChange={set("vType")}>
-                  <option value="">Select vehicle type</option>
-                  {["Suzuki Pickup", "Mazda", "Shehzore", "Truck"].map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </Select>
+                <CustomSelect
+                  value={f.vType}
+                  onChange={(v) => setF({ ...f, vType: v })}
+                  placeholder="Select vehicle type"
+                  options={["Suzuki Pickup", "Mazda", "Shehzore", "Truck"]}
+                />
               </Field>
               <Field label="Registration">
                 <Input value={f.vReg} onChange={set("vReg")} />

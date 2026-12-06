@@ -36,13 +36,13 @@ import {
   Field,
   Input,
   Modal,
-  Select,
   Skeleton,
   Stat,
   StatusBadge,
   Switch,
   Textarea,
 } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 import {
   ROLE_PLURAL,
   area,
@@ -814,14 +814,14 @@ function Bookings() {
             )}
             {needsDriver && (
               <Field label="Driver">
-                <Select value={dr} onChange={(e) => setDr(e.target.value)}>
-                  <option value="">No driver</option>
-                  {verifiedD.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </Select>
+                <CustomSelect
+                  value={dr}
+                  onChange={setDr}
+                  options={[
+                    { value: "", label: "No driver" },
+                    ...verifiedD.map((d) => ({ value: d.id, label: d.name })),
+                  ]}
+                />
               </Field>
             )}
           </div>
@@ -1051,18 +1051,13 @@ function Damage() {
               key: "dstatus",
               label: "Status",
               render: (i) => (
-                <Select
+                <CustomSelect
                   className="min-h-[36px] w-auto py-1 text-sm"
                   aria-label="Damage status"
                   value={i.dstatus}
-                  onChange={(e) => setStatus(i, e.target.value)}
-                >
-                  {["Reported", "Under Review", "Resolved", "Rejected"].map(
-                    (s) => (
-                      <option key={s}>{s}</option>
-                    ),
-                  )}
-                </Select>
+                  onChange={(v) => setStatus(i, v)}
+                  options={["Reported", "Under Review", "Resolved", "Rejected"]}
+                />
               ),
             },
           ]}
@@ -1234,15 +1229,16 @@ function Notify() {
       <Card>
         <form onSubmit={send} className="grid gap-4" noValidate>
           <Field label="Audience">
-            <Select
+            <CustomSelect
               value={f.role}
-              onChange={(x) => setF({ ...f, role: x.target.value })}
-            >
-              <option value="all">Everyone</option>
-              <option value="customer">Customers</option>
-              <option value="worker">Crew members</option>
-              <option value="driver">Drivers</option>
-            </Select>
+              onChange={(v) => setF({ ...f, role: v })}
+              options={[
+                { value: "all", label: "Everyone" },
+                { value: "customer", label: "Customers" },
+                { value: "worker", label: "Crew members" },
+                { value: "driver", label: "Drivers" },
+              ]}
+            />
           </Field>
           <Field label="Title" error={e.title}>
             <Input

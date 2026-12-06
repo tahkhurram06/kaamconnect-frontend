@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Search, ChevronLeft, ChevronRight, Inbox, Star, Truck, Package, Boxes, Users, Camera, Eye, EyeOff } from 'lucide-react';
 import { fileToDataUrl } from '../utils/image.js';
+import { CustomSelect } from './Pickers.jsx';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
 export const SERVICE_ICON = { loading: Package, unloading: Package, packing: Boxes, unpacking: Boxes, labour: Users, transport: Truck };
@@ -202,10 +203,13 @@ export function DataTable({ columns, rows, searchKeys = [], filter, pageSize = 6
           </div>
         )}
         {filter && (
-          <select className="input w-auto" aria-label="Filter" value={f} onChange={(e) => { setF(e.target.value); setPage(1); }}>
-            <option value="all">{filter.label || 'All'}</option>
-            {filter.options.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <CustomSelect
+            className="w-auto"
+            aria-label="Filter"
+            value={f}
+            onChange={(v) => { setF(v); setPage(1); }}
+            options={[{ value: 'all', label: filter.label || 'All' }, ...filter.options.map((o) => ({ value: o, label: o }))]}
+          />
         )}
       </div>
       {slice.length === 0 ? <EmptyState title={empty} text="Try changing the search or filter." /> : (

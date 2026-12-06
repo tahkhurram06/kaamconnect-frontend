@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, Save, Home as HomeIcon, Map, Truck } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock, Save, Home as HomeIcon, Map, Truck } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { useLocalStorage } from '../../hooks/useLocalStorage.js';
 import InventoryPlanner from '../../components/InventoryPlanner.jsx';
 import LocationPicker from '../../components/LocationPicker.jsx';
 import { DatePicker, CustomSelect } from '../../components/Pickers.jsx';
-import { Button, Card, Field, Input, Select, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
+import { Button, Card, Field, Input, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
 import { SIZES, SIZE_WORKERS, estimate } from '../../services/pricing.js';
 import { plan } from '../../services/planner.js';
 import { fmtDate, fmtTime, haversineKm, isoDay, pad, pkr } from '../../utils/format.js';
@@ -131,7 +131,7 @@ export default function BookingFlow() {
           <Field label="Pickup address" error={e.pickup} hint="House number, street, area, city"><Textarea value={d.pickup} onChange={(x) => { set('pickup', x.target.value); set('pickupCoords', null); }} placeholder="e.g. Block 13-D, Gulshan-e-Iqbal, Karachi" /></Field>
           <Button type="button" variant="outline" size="sm" icon={Map} onClick={() => setPicking('pickup')}>Pick on map</Button>
           {user.savedAddresses?.length > 0 && <div className="flex flex-wrap gap-2">{user.savedAddresses.map((a) => <Button key={a.id} size="sm" variant="outline" onClick={() => set('pickup', a.address)}>Use {a.label}</Button>)}</div>}
-          <Field label="Floor"><Select value={d.pickupFloor} onChange={(x) => set('pickupFloor', x.target.value)}>{FLOORS.map((f) => <option key={f}>{f}</option>)}</Select></Field>
+          <Field label="Floor"><CustomSelect value={d.pickupFloor} onChange={(v) => set('pickupFloor', v)} options={FLOORS} /></Field>
         </>)}
         {step === 1 && (<>
           <Field label="Destination address" error={e.dropoff}><Textarea value={d.dropoff} onChange={(x) => { set('dropoff', x.target.value); set('dropCoords', null); }} placeholder="e.g. Phase 6, DHA, Karachi" /></Field>
@@ -139,7 +139,7 @@ export default function BookingFlow() {
           {d.pickupCoords && d.dropCoords && <p className="text-xs text-muted">Distance filled in from the map. Feel free to adjust it below.</p>}
           {user.savedAddresses?.length > 0 && <div className="flex flex-wrap gap-2">{user.savedAddresses.map((a) => <Button key={a.id} size="sm" variant="outline" onClick={() => set('dropoff', a.address)}>Use {a.label}</Button>)}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Floor"><Select value={d.dropFloor} onChange={(x) => set('dropFloor', x.target.value)}>{FLOORS.map((f) => <option key={f}>{f}</option>)}</Select></Field>
+            <Field label="Floor"><CustomSelect value={d.dropFloor} onChange={(v) => set('dropFloor', v)} options={FLOORS} /></Field>
             <Field label="Approximate distance (km)" error={e.distanceKm} hint="Used for the transport estimate"><Input type="number" min="1" max="1500" value={d.distanceKm} onChange={(x) => set('distanceKm', +x.target.value)} /></Field>
           </div>
         </>)}
@@ -155,7 +155,7 @@ export default function BookingFlow() {
         </div>)}
         {step === 4 && (<div className="grid gap-4 sm:grid-cols-2">
           <Field label="Moving date" error={e.date}><DatePicker min={isoDay(0)} value={d.date} onChange={(v) => set('date', v)} placeholder="Pick a date" /></Field>
-          <Field label="Start time" error={e.time}><CustomSelect value={d.time} onChange={(v) => set('time', v)} placeholder="Select time" options={TIMES.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => ({ value: t, label: fmtTime(t) }))} /></Field>
+          <Field label="Start time" error={e.time}><CustomSelect icon={Clock} value={d.time} onChange={(v) => set('time', v)} placeholder="Select time" options={TIMES.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => ({ value: t, label: fmtTime(t) }))} /></Field>
         </div>)}
         {step === 5 && (<div className="grid gap-3">
           {!needsInventory && <p className="text-xs text-muted">Optional for this booking — add items only if you'd like QR tracking.</p>}

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Plus, Minus, Trash2, Sparkles, Boxes, AlertTriangle, Truck, ClipboardCheck } from 'lucide-react';
 import { CATALOG, CATEGORIES, plan } from '../services/planner.js';
-import { Badge, Button, Card, EmptyState, Field, Input, Select, cx } from './ui.jsx';
+import { Badge, Button, Card, EmptyState, Field, Input, cx } from './ui.jsx';
+import { CustomSelect } from './Pickers.jsx';
 
 export default function InventoryPlanner({ value, onChange, showChecklist = true }) {
   const [pick, setPick] = useState('');
@@ -31,7 +32,7 @@ export default function InventoryPlanner({ value, onChange, showChecklist = true
           <Card>
             <Field label="Add from common items">
               <div className="flex gap-2">
-                <Select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Common items"><option value="">Choose an item</option>{CATALOG.map((c) => <option key={c.name}>{c.name}</option>)}</Select>
+                <CustomSelect value={pick} onChange={setPick} aria-label="Common items" placeholder="Choose an item" options={CATALOG.map((c) => c.name)} />
                 <Button icon={Plus} onClick={addCatalog} disabled={!pick} aria-label="Add item" />
               </div>
             </Field>
@@ -39,7 +40,7 @@ export default function InventoryPlanner({ value, onChange, showChecklist = true
           <Card className="grid gap-3">
             <p className="font-bold">Add a custom item</p>
             <Field label="Item name" error={err}><Input value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} placeholder="e.g. Study desk" /></Field>
-            <Field label="Category"><Select value={custom.category} onChange={(e) => setCustom({ ...custom, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
+            <Field label="Category"><CustomSelect value={custom.category} onChange={(v) => setCustom({ ...custom, category: v })} options={CATEGORIES} /></Field>
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-4 w-4 accent-brand" checked={custom.fragile} onChange={(e) => setCustom({ ...custom, fragile: e.target.checked })} /> Fragile item</label>
             <Button variant="outline" icon={Plus} onClick={addCustom}>Add custom item</Button>
           </Card>

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShieldCheck, Eye, Target, CheckCircle2 } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import { Button, Card, EmptyState, Head, SERVICE_ICON, Skeleton } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 import { SIZES, estimate } from "../../services/pricing.js";
 import { pkr } from "../../utils/format.js";
 import { useState, useEffect } from "react";
@@ -228,15 +229,12 @@ export function Pricing() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-semibold">
               House size
-              <select
-                className="input mt-1"
+              <CustomSelect
+                className="mt-1"
                 value={size}
-                onChange={(e) => setSize(e.target.value)}
-              >
-                {SIZES.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+                onChange={setSize}
+                options={SIZES}
+              />
             </label>
             <label className="text-sm font-semibold">
               Distance (km)

@@ -9,9 +9,9 @@ import {
   Field,
   Head,
   Input,
-  Select,
   Skeleton,
 } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 import { VEHICLES } from "../../services/pricing.js";
 import { pkr } from "../../utils/format.js";
 
@@ -155,13 +155,11 @@ export function TransportBooking() {
     >
       <Card className="grid gap-5 sm:grid-cols-2">
         <Field label="Vehicle">
-          <Select value={veh} onChange={(e) => setVeh(e.target.value)}>
-            {VEHICLES.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </Select>
+          <CustomSelect
+            value={veh}
+            onChange={setVeh}
+            options={VEHICLES.map((x) => ({ value: x.id, label: x.name }))}
+          />
         </Field>
         <Field label="Approximate distance (km)">
           <Input

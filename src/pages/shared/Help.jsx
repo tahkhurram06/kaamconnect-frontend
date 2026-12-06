@@ -9,12 +9,12 @@ import {
   EmptyState,
   Field,
   Input,
-  Select,
   Skeleton,
   StatusBadge,
   Textarea,
   cx,
 } from "../../components/ui.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
 import { fmtDate } from "../../utils/format.js";
 
 const FAQ = [
@@ -140,15 +140,14 @@ export default function Help() {
               />
             </Field>
             <Field label="Related booking (optional)">
-              <Select
+              <CustomSelect
                 value={f.bookingId}
-                onChange={(x) => setF({ ...f, bookingId: x.target.value })}
-              >
-                <option value="">None</option>
-                {myBookings.map((b) => (
-                  <option key={b.id}>{b.id}</option>
-                ))}
-              </Select>
+                onChange={(v) => setF({ ...f, bookingId: v })}
+                options={[
+                  { value: "", label: "None" },
+                  ...myBookings.map((b) => ({ value: b.id, label: b.id })),
+                ]}
+              />
             </Field>
             <Field label="Message" error={e.message}>
               <Textarea

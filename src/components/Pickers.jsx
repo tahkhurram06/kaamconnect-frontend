@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Check, Clock } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { cx } from './ui.jsx';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -111,42 +111,48 @@ export function DatePicker({ value, onChange, min, placeholder = 'Select a date'
   );
 }
 
-// Dropdown select styled to match the app (native <select> popovers can't be themed).
-export function CustomSelect({ value, onChange, options, placeholder = 'Select', error, icon: Icon = Clock }) {
+const toOption = (o) => (o != null && typeof o === 'object' ? o : { value: o, label: String(o) });
+
+// Dropdown select styled to match the app (native <select> popovers render as an
+// unthemed OS control and can't be restyled to match light/dark mode).
+export function CustomSelect({ value, onChange, options, placeholder = 'Select', error, icon: Icon, disabled, className, 'aria-label': ariaLabel }) {
   const [open, setOpen] = useState(false);
   const ref = useOutsideClose(open, () => setOpen(false));
-  const current = options.find((o) => o.value === value);
+  const opts = options.map(toOption);
+  const current = opts.find((o) => o.value === value);
 
   return (
     <div className="relative" ref={ref}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={cx('input flex items-center justify-between gap-2 text-left', error && 'border-red-500')}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        className={cx('input flex items-center justify-between gap-2 text-left', error && 'border-red-500', className)}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span className={cx('flex items-center gap-2', !current && 'text-muted')}>
-          <Icon size={15} className="shrink-0 text-muted" />
+        <span className={cx('flex min-w-0 items-center gap-2 truncate', !current && 'text-muted')}>
+          {Icon && <Icon size={15} className="shrink-0 text-muted" />}
           {current ? current.label : placeholder}
         </span>
         <ChevronDown size={16} className={cx('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <ul role="listbox" className="anim-pop absolute left-0 top-[calc(100%+6px)] z-20 max-h-64 w-full overflow-y-auto rounded-2xl bg-surface p-1 shadow-2xl ring-1 ring-line">
-          {options.length === 0 && <li className="px-3 py-2 text-sm text-muted">No options available</li>}
-          {options.map((o) => (
+        <ul role="listbox" className="anim-pop absolute left-0 top-[calc(100%+6px)] z-20 max-h-64 w-max min-w-full overflow-y-auto rounded-2xl bg-surface p-1 shadow-2xl ring-1 ring-line">
+          {opts.length === 0 && <li className="px-3 py-2 text-sm text-muted">No options available</li>}
+          {opts.map((o) => (
             <li key={o.value}>
               <button
                 type="button"
                 role="option"
                 aria-selected={o.value === value}
                 onClick={() => { onChange(o.value); setOpen(false); }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-mint"
+                className="flex w-full items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-mint"
               >
                 {o.label}
-                {o.value === value && <Check size={15} className="text-brand" />}
+                {o.value === value && <Check size={15} className="shrink-0 text-brand" />}
               </button>
             </li>
           ))}
