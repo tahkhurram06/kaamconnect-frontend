@@ -50,6 +50,7 @@ import {
   lastMonths,
   pkr,
 } from "../../utils/format.js";
+import { chartTheme } from "../../utils/charts.js";
 
 const TABS = [
   "overview",
@@ -73,6 +74,8 @@ const Title = ({ children, sub }) => (
 
 function Overview() {
   const { getAllBookings, getAllUsers } = useApp();
+  const { theme } = useUI();
+  const ct = chartTheme(theme === "dark");
   const [bookings, setBookings] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -191,12 +194,12 @@ function Overview() {
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#E8E4D8"
+                  stroke={ct.grid}
                   vertical={false}
                 />
                 <XAxis dataKey="month" tickLine={false} axisLine={false} />
                 <YAxis tickLine={false} axisLine={false} width={56} />
-                <Tooltip formatter={(v) => pkr(v)} />
+                <Tooltip formatter={(v) => pkr(v)} {...ct.tooltip} />
                 <Area
                   type="monotone"
                   dataKey="revenue"
@@ -225,7 +228,7 @@ function Overview() {
                     <Cell key={s.name} fill={PIE[i % PIE.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip {...ct.tooltip} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -239,7 +242,7 @@ function Overview() {
             <BarChart data={months}>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#E8E4D8"
+                stroke={ct.grid}
                 vertical={false}
               />
               <XAxis dataKey="month" tickLine={false} axisLine={false} />
@@ -249,7 +252,7 @@ function Overview() {
                 axisLine={false}
                 width={30}
               />
-              <Tooltip cursor={{ fill: "#E4F0EC" }} />
+              <Tooltip cursor={{ fill: ct.cursor }} {...ct.tooltip} />
               <Bar dataKey="bookings" fill="#F2A33A" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

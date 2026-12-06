@@ -35,6 +35,7 @@ import {
   lastMonths,
   pkr,
 } from "../utils/format.js";
+import { chartTheme } from "../utils/charts.js";
 import {
   Badge,
   Button,
@@ -206,7 +207,8 @@ function JobCard({ b, role, mode, onItems, onChanged }) {
 export default function PartnerDashboard({ role }) {
   const { user, updateUser, getAvailableBookings, getMyPartnerBookings } =
     useApp();
-  const { toast } = useUI();
+  const { toast, theme } = useUI();
+  const ct = chartTheme(theme === "dark");
   const [tab, setTab] = useState("overview");
   const [itemsFor, setItemsFor] = useState(null);
   const [available, setAvailable] = useState([]);
@@ -363,14 +365,15 @@ export default function PartnerDashboard({ role }) {
                   <BarChart data={chart}>
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="#E8E4D8"
+                      stroke={ct.grid}
                       vertical={false}
                     />
                     <XAxis dataKey="month" tickLine={false} axisLine={false} />
                     <YAxis tickLine={false} axisLine={false} width={50} />
                     <Tooltip
                       formatter={(v) => pkr(v)}
-                      cursor={{ fill: "#E4F0EC" }}
+                      cursor={{ fill: ct.cursor }}
+                      {...ct.tooltip}
                     />
                     <Bar
                       dataKey="earnings"
