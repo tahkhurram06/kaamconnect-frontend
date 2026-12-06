@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, Search, ChevronLeft, ChevronRight, Inbox, Star, Truck, Package, Boxes, Users, Camera } from 'lucide-react';
+import { X, Search, ChevronLeft, ChevronRight, Inbox, Star, Truck, Package, Boxes, Users, Camera, Eye, EyeOff } from 'lucide-react';
 import { fileToDataUrl } from '../utils/image.js';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -42,6 +42,22 @@ export function Field({ label, error, hint, children, className }) {
   );
 }
 export const Input = ({ className, ...p }) => <input className={cx('input', className)} {...p} />;
+export function PasswordInput({ className, ...p }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input type={show ? 'text' : 'password'} className={cx('input pr-11', className)} {...p} />
+      <button
+        type="button"
+        onClick={() => setShow((v) => !v)}
+        aria-label={show ? 'Hide password' : 'Show password'}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-ink"
+      >
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
+    </div>
+  );
+}
 export const Select = ({ className, children, ...p }) => <select className={cx('input', className)} {...p}>{children}</select>;
 export const Textarea = ({ className, ...p }) => <textarea className={cx('input', className)} {...p} />;
 

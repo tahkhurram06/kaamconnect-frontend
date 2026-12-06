@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { Info } from "lucide-react";
 import { useApp, ROLE_HOME } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
-import { Button, Card, Field, Input, Logo, cx } from "../../components/ui.jsx";
+import { Button, Card, Field, Input, PasswordInput, Logo, cx } from "../../components/ui.jsx";
 import { ROLE_LABEL, validators } from "../../utils/format.js";
 
 export const AuthShell = ({ title, sub, children, note = true }) => (
@@ -60,8 +60,7 @@ export function Login() {
             />
           </Field>
           <Field label="Password">
-            <Input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
               value={f.password}
               onChange={(e) => setF({ ...f, password: e.target.value })}
@@ -176,7 +175,7 @@ export function ResetPassword() {
       <Card>
         <form onSubmit={submit} className="grid gap-4" noValidate>
           <Field label="New password" error={err}>
-            <Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save new password"}</Button>
         </form>
@@ -269,8 +268,7 @@ export function Signup() {
             />
           </Field>
           <Field label="Password" error={e.password}>
-            <Input
-              type="password"
+            <PasswordInput
               value={f.password}
               onChange={set("password")}
               autoComplete="new-password"
