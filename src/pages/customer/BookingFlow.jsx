@@ -6,6 +6,7 @@ import { useUI } from '../../context/UIContext.jsx';
 import { useLocalStorage } from '../../hooks/useLocalStorage.js';
 import InventoryPlanner from '../../components/InventoryPlanner.jsx';
 import LocationPicker from '../../components/LocationPicker.jsx';
+import { DatePicker, CustomSelect } from '../../components/Pickers.jsx';
 import { Button, Card, Field, Input, Select, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
 import { SIZES, SIZE_WORKERS, estimate } from '../../services/pricing.js';
 import { plan } from '../../services/planner.js';
@@ -153,8 +154,8 @@ export default function BookingFlow() {
           {needsWorkers && <label className="flex items-center gap-2 rounded-2xl bg-sand p-3 text-sm font-semibold"><input type="checkbox" className="h-4 w-4 accent-brand" checked={d.femaleOnly} onChange={(x) => set('femaleOnly', x.target.checked)} /> Request female crew members only</label>}
         </div>)}
         {step === 4 && (<div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Moving date" error={e.date}><Input type="date" min={isoDay(0)} value={d.date} onChange={(x) => set('date', x.target.value)} /></Field>
-          <Field label="Start time" error={e.time}><Select value={d.time} onChange={(x) => set('time', x.target.value)}><option value="">Select time</option>{TIMES.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => <option key={t} value={t}>{fmtTime(t)}</option>)}</Select></Field>
+          <Field label="Moving date" error={e.date}><DatePicker min={isoDay(0)} value={d.date} onChange={(v) => set('date', v)} placeholder="Pick a date" /></Field>
+          <Field label="Start time" error={e.time}><CustomSelect value={d.time} onChange={(v) => set('time', v)} placeholder="Select time" options={TIMES.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => ({ value: t, label: fmtTime(t) }))} /></Field>
         </div>)}
         {step === 5 && (<div className="grid gap-3">
           {!needsInventory && <p className="text-xs text-muted">Optional for this booking — add items only if you'd like QR tracking.</p>}
