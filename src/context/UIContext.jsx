@@ -25,7 +25,30 @@ export function UIProvider({ children }) {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem('kc_theme', theme);
   }, [theme]);
-  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
+
+  const toggleTheme = useCallback((event) => {
+    const flip = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+
+    const x = event?.clientX;
+    const y = event?.clientY;
+    if (typeof document.startViewTransition !== 'function' || typeof x !== 'number' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      flip();
+      return;
+    }
+
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = document.startViewTransition(flip);
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+      );
+    });
+  }, []);
 
   const toast = useMemo(() => {
     const push = (type, msg) => {
