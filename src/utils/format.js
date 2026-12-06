@@ -16,6 +16,16 @@ export const fmtTime = (t) => {
 export const daysUntil = (d) => Math.ceil((new Date(d) - new Date(isoDay(0))) / 86400000);
 export const initials = (name = '') => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 export const area = (addr = '') => addr.split(',')[0];
+// straight-line (as-the-crow-flies) distance between two map points, used as a
+// quick default for the transport estimate — the customer can still edit it
+export const haversineKm = (a, b) => {
+  const R = 6371;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+};
 export const uid = (p = 'id') => p + Math.random().toString(36).slice(2, 8);
 export const validators = {
   phone: (v = '') => /^03\d{2}-?\d{7}$/.test(v.trim()),

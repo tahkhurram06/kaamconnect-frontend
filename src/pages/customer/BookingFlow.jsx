@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, Save, Home as HomeIcon, Truck } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Save, Home as HomeIcon, Map, Truck } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { useLocalStorage } from '../../hooks/useLocalStorage.js';
 import InventoryPlanner from '../../components/InventoryPlanner.jsx';
+import LocationPicker from '../../components/LocationPicker.jsx';
 import { Button, Card, Field, Input, Select, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
 import { SIZES, SIZE_WORKERS, estimate } from '../../services/pricing.js';
 import { plan } from '../../services/planner.js';
-import { fmtDate, fmtTime, isoDay, pad, pkr } from '../../utils/format.js';
+import { fmtDate, fmtTime, haversineKm, isoDay, pad, pkr } from '../../utils/format.js';
 
 const STEPS = ['Pickup', 'Destination', 'House size', 'Services', 'Date & time', 'Inventory', 'Price', 'Review'];
 const FLOORS = ['Ground', '1st', '2nd', '3rd', '4th', '5th or higher'];
 const TIMES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-const blank = { pickup: '', pickupFloor: 'Ground', dropoff: '', dropFloor: 'Ground', distanceKm: 10, houseSize: '', services: [], femaleOnly: false, date: '', time: '' };
+const blank = { pickup: '', pickupCoords: null, pickupFloor: 'Ground', dropoff: '', dropCoords: null, dropFloor: 'Ground', distanceKm: 10, houseSize: '', services: [], femaleOnly: false, date: '', time: '' };
 
 export default function BookingFlow() {
   const { user, createBooking, getServices, getSettings } = useApp();
@@ -47,7 +48,17 @@ export default function BookingFlow() {
   const [e, setE] = useState({});
   const [agree, setAgree] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [picking, setPicking] = useState(null);
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
+  const setLocation = (kind, { address, coords }) => {
+    setD((x) => {
+      const next = kind === 'pickup' ? { ...x, pickup: address, pickupCoords: coords } : { ...x, dropoff: address, dropCoords: coords };
+      const other = kind === 'pickup' ? next.dropCoords : next.pickupCoords;
+      if (other) next.distanceKm = Math.max(1, Math.round(haversineKm(coords, other)));
+      return next;
+    });
+    setPicking(null);
+  };
   const p = plan(inventory);
   const est = estimate({ ...d, vehicle: p.vehicle.id }, services, settings);
   const active = services.filter((s) => s.active);
@@ -116,12 +127,15 @@ export default function BookingFlow() {
 
       <Card className="anim-up grid gap-5" key={step}>
         {step === 0 && (<>
-          <Field label="Pickup address" error={e.pickup} hint="House number, street, area, city"><Textarea value={d.pickup} onChange={(x) => set('pickup', x.target.value)} placeholder="e.g. Block 13-D, Gulshan-e-Iqbal, Karachi" /></Field>
+          <Field label="Pickup address" error={e.pickup} hint="House number, street, area, city"><Textarea value={d.pickup} onChange={(x) => { set('pickup', x.target.value); set('pickupCoords', null); }} placeholder="e.g. Block 13-D, Gulshan-e-Iqbal, Karachi" /></Field>
+          <Button type="button" variant="outline" size="sm" icon={Map} onClick={() => setPicking('pickup')}>Pick on map</Button>
           {user.savedAddresses?.length > 0 && <div className="flex flex-wrap gap-2">{user.savedAddresses.map((a) => <Button key={a.id} size="sm" variant="outline" onClick={() => set('pickup', a.address)}>Use {a.label}</Button>)}</div>}
           <Field label="Floor"><Select value={d.pickupFloor} onChange={(x) => set('pickupFloor', x.target.value)}>{FLOORS.map((f) => <option key={f}>{f}</option>)}</Select></Field>
         </>)}
         {step === 1 && (<>
-          <Field label="Destination address" error={e.dropoff}><Textarea value={d.dropoff} onChange={(x) => set('dropoff', x.target.value)} placeholder="e.g. Phase 6, DHA, Karachi" /></Field>
+          <Field label="Destination address" error={e.dropoff}><Textarea value={d.dropoff} onChange={(x) => { set('dropoff', x.target.value); set('dropCoords', null); }} placeholder="e.g. Phase 6, DHA, Karachi" /></Field>
+          <Button type="button" variant="outline" size="sm" icon={Map} onClick={() => setPicking('dropoff')}>Pick on map</Button>
+          {d.pickupCoords && d.dropCoords && <p className="text-xs text-muted">Distance filled in from the map. Feel free to adjust it below.</p>}
           {user.savedAddresses?.length > 0 && <div className="flex flex-wrap gap-2">{user.savedAddresses.map((a) => <Button key={a.id} size="sm" variant="outline" onClick={() => set('dropoff', a.address)}>Use {a.label}</Button>)}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Floor"><Select value={d.dropFloor} onChange={(x) => set('dropFloor', x.target.value)}>{FLOORS.map((f) => <option key={f}>{f}</option>)}</Select></Field>
@@ -166,6 +180,15 @@ export default function BookingFlow() {
           {step < STEPS.length - 1 ? <Button onClick={next}>Next <ChevronRight size={18} /></Button> : <Button variant="gold" onClick={confirm} disabled={submitting}>{submitting ? 'Creating...' : 'Confirm booking'}</Button>}
         </div>
       </div>
+
+      {picking && (
+        <LocationPicker
+          title={picking === 'pickup' ? 'Pickup location' : 'Destination'}
+          initial={picking === 'pickup' ? (d.pickupCoords && { address: d.pickup, coords: d.pickupCoords }) : (d.dropCoords && { address: d.dropoff, coords: d.dropCoords })}
+          onConfirm={(loc) => setLocation(picking, loc)}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </div>
   );
 }
