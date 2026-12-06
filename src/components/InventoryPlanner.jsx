@@ -25,7 +25,7 @@ export default function InventoryPlanner({ value, onChange, showChecklist = true
 
   return (
     <div className="grid gap-5">
-      <p className="flex items-start gap-2 rounded-2xl bg-sand px-4 py-3 text-sm text-amber-950"><Sparkles size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> Estimated planning assistant. It uses simple rules, not a real AI model, so treat the numbers as a guide.</p>
+      <p className="flex items-start gap-2 rounded-2xl bg-sand px-4 py-3 text-sm text-amber-950 dark:text-amber-100"><Sparkles size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> Estimated planning assistant. It uses simple rules, not a real AI model, so treat the numbers as a guide.</p>
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="grid content-start gap-4 lg:col-span-2">
           <Card>
@@ -47,7 +47,7 @@ export default function InventoryPlanner({ value, onChange, showChecklist = true
         <div className="grid content-start gap-4 lg:col-span-3">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[[ClipboardCheck, 'Items', p.count], [Boxes, 'Boxes needed', p.boxes], [AlertTriangle, 'Fragile', p.fragile], [Truck, 'Suggested vehicle', value.length ? p.vehicle.name : '-']].map(([I, l, v]) => (
-              <div key={l} className="rounded-2xl bg-white p-3 shadow-sm"><I size={18} className="text-brand" aria-hidden="true" /><p className="mt-1 text-xs text-muted">{l}</p><p className="text-lg font-extrabold leading-tight">{v}</p></div>
+              <div key={l} className="rounded-2xl bg-surface p-3 shadow-sm"><I size={18} className="text-brand" aria-hidden="true" /><p className="mt-1 text-xs text-muted">{l}</p><p className="text-lg font-extrabold leading-tight">{v}</p></div>
             ))}
           </div>
           {value.length === 0 ? <EmptyState icon={Boxes} title="No items yet" text="Add furniture and household items to get box and vehicle estimates." /> : (

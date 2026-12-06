@@ -426,13 +426,13 @@ export default function PartnerDashboard({ role }) {
       {tab === "jobs" && (
         <div className="grid gap-6">
           {!verified && (
-            <div className="flex items-start gap-3 rounded-2xl bg-sand p-4 text-sm text-amber-950">
+            <div className="flex items-start gap-3 rounded-2xl bg-sand p-4 text-sm text-amber-950 dark:text-amber-100">
               <Lock size={18} className="mt-0.5 shrink-0" /> Complete
               verification and wait for approval before you can accept jobs.
             </div>
           )}
           {verified && !user.available && (
-            <div className="rounded-2xl bg-sand p-4 text-sm text-amber-950">
+            <div className="rounded-2xl bg-sand p-4 text-sm text-amber-950 dark:text-amber-100">
               You are marked unavailable. Turn availability on to see new jobs.
             </div>
           )}

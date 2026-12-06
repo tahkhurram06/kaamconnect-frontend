@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { Modal, Button } from '../components/ui.jsx';
 
@@ -8,9 +8,24 @@ export const useUI = () => useContext(UICtx);
 const ICON = { success: CheckCircle2, error: AlertTriangle, info: Info };
 const TONE = { success: 'bg-brand text-white', error: 'bg-red-700 text-white', info: 'bg-deep text-white' };
 
+const getInitialTheme = () => {
+  const saved = localStorage.getItem('kc_theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+};
+
 export function UIProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [dlg, setDlg] = useState(null);
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('kc_theme', theme);
+  }, [theme]);
+  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
 
   const toast = useMemo(() => {
     const push = (type, msg) => {
@@ -25,7 +40,7 @@ export function UIProvider({ children }) {
   const close = (v) => { dlg?.res(v); setDlg(null); };
 
   return (
-    <UICtx.Provider value={{ toast, confirm }}>
+    <UICtx.Provider value={{ toast, confirm, theme, toggleTheme }}>
       {children}
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-[92vw] flex-col gap-2">
         {toasts.map((t) => {

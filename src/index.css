@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --color-ink: #14201C;
   --color-paper: #F6F4EE;
+  --color-surface: #FFFFFF;
   --color-line: #E8E4D8;
   --color-muted: #55625D;
   --color-brand: #0B5D4B;
@@ -11,17 +14,32 @@
   --color-gold: #F2A33A;
   --color-mint: #E4F0EC;
   --color-sand: #FFF3DC;
+  --color-input-border: #D5D0C0;
+}
+
+.dark {
+  --color-ink: #EAF2EE;
+  --color-paper: #0C1613;
+  --color-surface: #13211C;
+  --color-line: #24352D;
+  --color-muted: #93A39B;
+  --color-brand: #1C9D77;
+  --color-deep: #0E5A46;
+  --color-gold: #F2A33A;
+  --color-mint: #15312A;
+  --color-sand: #3A2D16;
+  --color-input-border: #2E4138;
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; transition: background-color .2s, color .2s; }
   :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
   button, [role="button"], select { cursor: pointer; }
 }
 
 @layer components {
-  .card { background: #fff; border-radius: 20px; padding: 1.25rem; box-shadow: 0 6px 20px rgba(11, 63, 52, .08); }
+  .card { background: var(--color-surface); border-radius: 20px; padding: 1.25rem; box-shadow: 0 6px 20px rgba(11, 63, 52, .08); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 14px; font-weight: 700; font-size: .95rem; border: 1.5px solid transparent; white-space: nowrap; transition: transform .15s, background .2s, box-shadow .2s; }
   .btn:active { transform: scale(.97); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -30,15 +48,16 @@
   .btn-primary:hover:not(:disabled) { background: var(--color-deep); box-shadow: 0 8px 18px rgba(11, 93, 75, .28); }
   .btn-gold { background: var(--color-gold); color: var(--color-ink); }
   .btn-gold:hover:not(:disabled) { box-shadow: 0 8px 18px rgba(242, 163, 58, .4); }
-  .btn-outline { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }
+  .btn-outline { background: var(--color-surface); color: var(--color-brand); border-color: var(--color-brand); }
   .btn-outline:hover:not(:disabled) { background: var(--color-mint); }
   .btn-ghost { background: transparent; color: var(--color-ink); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-mint); }
   .btn-danger { background: #B42318; color: #fff; }
-  .input { width: 100%; min-height: 44px; border-radius: 12px; border: 1.5px solid #D5D0C0; background: #fff; padding: .6rem .85rem; font: inherit; color: var(--color-ink); transition: border-color .2s, box-shadow .2s; }
+  .input { width: 100%; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--color-input-border); background: var(--color-surface); padding: .6rem .85rem; font: inherit; color: var(--color-ink); transition: border-color .2s, box-shadow .2s; }
   .input:focus { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(11, 93, 75, .15); outline: none; }
   textarea.input { min-height: 90px; resize: vertical; }
   .skeleton { border-radius: 16px; background: linear-gradient(90deg, #ece8dc 25%, #f6f4ee 50%, #ece8dc 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite linear; }
+  .dark .skeleton { background: linear-gradient(90deg, #1a2621 25%, #223029 50%, #1a2621 75%); background-size: 200% 100%; }
 }
 
 @keyframes up { from { opacity: 0; transform: translateY(16px); } }

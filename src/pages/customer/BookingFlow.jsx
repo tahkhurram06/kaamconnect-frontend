@@ -129,13 +129,13 @@ export default function BookingFlow() {
           </div>
         </>)}
         {step === 2 && (<div><div className="grid gap-3 sm:grid-cols-2">{SIZES.map((s) => (
-          <button key={s} type="button" aria-pressed={d.houseSize === s} onClick={() => set('houseSize', s)} className={cx('flex min-h-[64px] items-center gap-3 rounded-2xl border-2 p-4 text-left font-bold transition', d.houseSize === s ? 'border-brand bg-mint' : 'border-line bg-white hover:border-brand/40')}><HomeIcon className="text-brand" size={20} />{s}<span className="ml-auto text-xs font-semibold text-muted">~{SIZE_WORKERS[s]} crew</span></button>
-        ))}</div>{e.houseSize && <p role="alert" className="mt-2 text-xs font-bold text-red-700">{e.houseSize}</p>}</div>)}
+          <button key={s} type="button" aria-pressed={d.houseSize === s} onClick={() => set('houseSize', s)} className={cx('flex min-h-[64px] items-center gap-3 rounded-2xl border-2 p-4 text-left font-bold transition', d.houseSize === s ? 'border-brand bg-mint' : 'border-line bg-surface hover:border-brand/40')}><HomeIcon className="text-brand" size={20} />{s}<span className="ml-auto text-xs font-semibold text-muted">~{SIZE_WORKERS[s]} crew</span></button>
+        ))}</div>{e.houseSize && <p role="alert" className="mt-2 text-xs font-bold text-red-700 dark:text-red-400">{e.houseSize}</p>}</div>)}
         {step === 3 && (<div className="grid gap-4"><div className="grid gap-3 sm:grid-cols-2">{active.map((s) => { const I = SERVICE_ICON[s.id]; const on = d.services.includes(s.id); return (
-          <button key={s.id} type="button" aria-pressed={on} onClick={() => toggle(s.id)} className={cx('flex min-h-[64px] items-center gap-3 rounded-2xl border-2 p-4 text-left transition', on ? 'border-brand bg-mint' : 'border-line bg-white hover:border-brand/40')}>
+          <button key={s.id} type="button" aria-pressed={on} onClick={() => toggle(s.id)} className={cx('flex min-h-[64px] items-center gap-3 rounded-2xl border-2 p-4 text-left transition', on ? 'border-brand bg-mint' : 'border-line bg-surface hover:border-brand/40')}>
             <span className={cx('grid h-9 w-9 place-items-center rounded-xl', on ? 'bg-brand text-white' : 'bg-mint text-brand')}>{on ? <Check size={18} /> : <I size={18} />}</span><span><b>{s.name}</b><br /><span className="text-xs text-muted">{s.desc}</span></span>
           </button>); })}</div>
-          {e.services && <p role="alert" className="text-xs font-bold text-red-700">{e.services}</p>}
+          {e.services && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.services}</p>}
           {needsWorkers && <label className="flex items-center gap-2 rounded-2xl bg-sand p-3 text-sm font-semibold"><input type="checkbox" className="h-4 w-4 accent-brand" checked={d.femaleOnly} onChange={(x) => set('femaleOnly', x.target.checked)} /> Request female crew members only</label>}
         </div>)}
         {step === 4 && (<div className="grid gap-4 sm:grid-cols-2">
@@ -144,7 +144,7 @@ export default function BookingFlow() {
         </div>)}
         {step === 5 && (<div className="grid gap-3">
           {!needsInventory && <p className="text-xs text-muted">Optional for this booking — add items only if you'd like QR tracking.</p>}
-          <InventoryPlanner value={inventory} onChange={setInventory} showChecklist={false} />{e.inventory && <p role="alert" className="text-xs font-bold text-red-700">{e.inventory}</p>}</div>)}
+          <InventoryPlanner value={inventory} onChange={setInventory} showChecklist={false} />{e.inventory && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.inventory}</p>}</div>)}
         {step === 6 && (<div className="grid gap-4">
           {needsTransport && <p className="flex items-center gap-2 rounded-2xl bg-mint p-3 text-sm font-semibold"><Truck size={18} className="text-brand" /> Suggested vehicle from your inventory: {p.vehicle.name}</p>}
           <ul className="divide-y divide-line">{est.lines.map((l) => <li key={l.label} className="flex justify-between py-2.5 text-sm"><span>{l.label}</span><b>{pkr(l.amount)}</b></li>)}
@@ -155,7 +155,7 @@ export default function BookingFlow() {
         {step === 7 && (<div className="grid gap-3 text-sm">
           {[['From', `${d.pickup} (${d.pickupFloor} floor)`], ['To', `${d.dropoff} (${d.dropFloor} floor)`], ['Distance', `${d.distanceKm} km`], ['House size', d.houseSize], ['Services', d.services.map((s) => services.find((x) => x.id === s)?.name).join(', ')], ...(needsWorkers ? [['Crew', d.femaleOnly ? 'Female crew members only' : 'Any verified crew member']] : []), ['When', `${fmtDate(d.date)} at ${fmtTime(d.time)}`], ['Inventory', `${p.count} items, about ${p.boxes} boxes`], ...(needsTransport ? [['Vehicle', p.vehicle.name]] : []), ['Estimated total', pkr(est.total)]].map(([k, v]) => <div key={k} className="grid gap-1 border-b border-line pb-2 sm:grid-cols-3"><span className="font-bold text-muted">{k}</span><span className="sm:col-span-2">{v}</span></div>)}
           <label className="mt-2 flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={agree} onChange={(x) => setAgree(x.target.checked)} /> I understand this is an estimate and the final price is confirmed by KaamConnect.</label>
-          {e.agree && <p role="alert" className="text-xs font-bold text-red-700">{e.agree}</p>}
+          {e.agree && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.agree}</p>}
         </div>)}
       </Card>
 

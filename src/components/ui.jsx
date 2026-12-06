@@ -17,8 +17,11 @@ export function Button({ variant = 'primary', size, icon: Icon, className, child
 export const Card = ({ className, children, ...p }) => <div className={cx('card', className)} {...p}>{children}</div>;
 
 const TONES = {
-  green: 'bg-emerald-100 text-emerald-900', amber: 'bg-gold/25 text-amber-950', red: 'bg-red-100 text-red-800',
-  gray: 'bg-stone-200 text-stone-700', mint: 'bg-mint text-deep', deep: 'bg-deep text-white',
+  green: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200',
+  amber: 'bg-gold/25 text-amber-950 dark:text-amber-100',
+  red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  gray: 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200',
+  mint: 'bg-mint text-deep dark:text-ink', deep: 'bg-deep text-white',
 };
 export const Badge = ({ tone = 'gray', children, className }) => (
   <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold', TONES[tone], className)}>{children}</span>
@@ -37,7 +40,7 @@ export function Field({ label, error, hint, children, className }) {
       <span className="mb-1 block text-sm font-semibold">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-      {error && <span role="alert" className="mt-1 block text-xs font-bold text-red-700">{error}</span>}
+      {error && <span role="alert" className="mt-1 block text-xs font-bold text-red-700 dark:text-red-400">{error}</span>}
     </label>
   );
 }
@@ -71,7 +74,7 @@ export function Modal({ open, onClose, title, children, footer, wide }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-deep/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={cx('anim-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cx('anim-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-extrabold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-mint"><X size={18} /></button>
@@ -85,7 +88,7 @@ export function Modal({ open, onClose, title, children, footer, wide }) {
 
 export function EmptyState({ icon: Icon = Inbox, title, text, action }) {
   return (
-    <div className="grid place-items-center rounded-3xl border-2 border-dashed border-line bg-white/60 px-6 py-12 text-center">
+    <div className="grid place-items-center rounded-3xl border-2 border-dashed border-line bg-surface/60 px-6 py-12 text-center">
       <span className="mb-3 grid h-14 w-14 place-items-center rounded-full bg-mint text-brand"><Icon size={26} /></span>
       <p className="font-extrabold">{title}</p>
       {text && <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>}
@@ -107,14 +110,14 @@ export function Skeleton({ rows = 3 }) {
 export function Stat({ icon: Icon, label, value, tone = 'brand' }) {
   return (
     <div className="card anim-up flex items-center gap-4">
-      <span className={cx('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', tone === 'gold' ? 'bg-sand text-amber-800' : 'bg-mint text-brand')}><Icon size={22} /></span>
+      <span className={cx('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', tone === 'gold' ? 'bg-sand text-amber-800 dark:text-amber-200' : 'bg-mint text-brand')}><Icon size={22} /></span>
       <div className="min-w-0"><p className="text-sm text-muted">{label}</p><p className="truncate text-2xl font-extrabold">{value}</p></div>
     </div>
   );
 }
 
 export const Tabs = ({ tabs, value, onChange }) => (
-  <div role="tablist" className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-sm">
+  <div role="tablist" className="flex gap-1 overflow-x-auto rounded-2xl bg-surface p-1 shadow-sm">
     {tabs.map((t) => (
       <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
         className={cx('whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition', value === t.id ? 'bg-brand text-white' : 'text-muted hover:bg-mint')}>{t.label}</button>
@@ -129,7 +132,7 @@ export const Progress = ({ value }) => (
 );
 
 export const Switch = ({ checked, onChange, label }) => (
-  <button role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition" style={{ background: checked ? '#0B5D4B' : '#C9C4B4' }}>
+  <button role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition" style={{ background: checked ? 'var(--color-brand)' : 'var(--color-input-border)' }}>
     <span className="absolute h-6 w-6 rounded-full bg-white shadow transition-all" style={{ left: checked ? 28 : 4 }} />
   </button>
 );
@@ -138,7 +141,7 @@ export function Stars({ value = 0, onChange, size = 18 }) {
   return (
     <span className="inline-flex gap-0.5" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => {
-        const star = <Star size={size} className={n <= Math.round(value) ? 'fill-gold text-gold' : 'text-stone-300'} />;
+        const star = <Star size={size} className={n <= Math.round(value) ? 'fill-gold text-gold' : 'text-stone-300 dark:text-stone-600'} />;
         return onChange ? <button key={n} type="button" onClick={() => onChange(n)} aria-label={`${n} star`}>{star}</button> : <span key={n}>{star}</span>;
       })}
     </span>
@@ -169,12 +172,12 @@ export function ImageInput({ label, value, onChange, onError }) {
     <div>
       <span className="mb-1 block text-sm font-semibold">{label}</span>
       <div className="flex items-center gap-3">
-        <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-white text-muted">
+        <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface text-muted">
           {value ? <img src={value} alt={label} className="h-full w-full object-cover" /> : <Camera size={22} />}
         </div>
         <div className="flex flex-col gap-1">
           <label className="btn btn-outline btn-sm cursor-pointer">Choose image<input type="file" accept="image/*" className="sr-only" onChange={pick} /></label>
-          {value && <button type="button" className="text-left text-xs font-bold text-red-700" onClick={() => onChange(null)}>Remove</button>}
+          {value && <button type="button" className="text-left text-xs font-bold text-red-700 dark:text-red-400" onClick={() => onChange(null)}>Remove</button>}
         </div>
       </div>
     </div>
@@ -207,7 +210,7 @@ export function DataTable({ columns, rows, searchKeys = [], filter, pageSize = 6
       </div>
       {slice.length === 0 ? <EmptyState title={empty} text="Try changing the search or filter." /> : (
         <>
-          <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_6px_20px_rgba(11,63,52,.08)]">
+          <div className="overflow-x-auto rounded-2xl bg-surface shadow-[0_6px_20px_rgba(11,63,52,.08)]">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-mint/60 text-xs uppercase tracking-wide text-muted">
                 <tr>{columns.map((c) => <th key={c.key} className="px-4 py-3 font-bold">{c.label}</th>)}</tr>

@@ -226,7 +226,7 @@ export default function CustomerDashboard() {
                       toast.error(error.response?.data?.message || "Could not remove address.");
                     }
                   }}
-                  className="text-red-700"
+                  className="text-red-700 dark:text-red-400"
                 >
                   <Trash2 size={16} />
                 </button>

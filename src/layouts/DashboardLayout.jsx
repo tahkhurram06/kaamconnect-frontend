@@ -25,8 +25,11 @@ import {
   AlertTriangle,
   Tag,
   Megaphone,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useApp, ROLE_HOME } from "../context/AppContext.jsx";
+import { useUI } from "../context/UIContext.jsx";
 import { Logo, cx } from "../components/ui.jsx";
 import { ROLE_LABEL, ROLE_PLURAL, initials } from "../utils/format.js";
 
@@ -62,6 +65,7 @@ const NAV = {
 
 export default function DashboardLayout() {
   const { user, logout, getMyNotifications } = useApp();
+  const { theme, toggleTheme } = useUI();
   const nav = useNavigate();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
@@ -128,6 +132,13 @@ export default function DashboardLayout() {
             Beta version · your account is saved on our server
           </p>
           <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="grid h-11 w-11 place-items-center rounded-xl hover:bg-mint"
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <Link
               to="/notifications"
               className="relative grid h-11 w-11 place-items-center rounded-xl hover:bg-mint"

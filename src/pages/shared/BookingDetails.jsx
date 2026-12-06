@@ -195,7 +195,7 @@ export default function BookingDetails() {
       </div>
 
       {b.status === "Cancelled" ? (
-        <Card className="bg-red-50 text-red-800">
+        <Card className="bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300">
           This booking was cancelled.
         </Card>
       ) : (

@@ -69,7 +69,7 @@ function ItemCard({ item, role }) {
       {data.damage && (
         <div className="anim-shake rounded-xl bg-sand p-3 text-xs">
           <div className="mb-1 flex items-center justify-between"><b className="flex items-center gap-1"><AlertTriangle size={13} /> Damage report</b><StatusBadge status={data.damage.status} /></div>
-          <p className="text-amber-950">{data.damage.note}</p>
+          <p className="text-amber-950 dark:text-amber-100">{data.damage.note}</p>
           {(data.damage.before || data.damage.after) && (
             <div className="mt-2 grid grid-cols-2 gap-2">
               {[['Before', data.damage.before], ['After', data.damage.after]].map(([l, src]) => src && <figure key={l}><img src={src} alt={`${l} photo`} className="h-20 w-full rounded-lg object-cover" /><figcaption className="mt-0.5 text-center">{l}</figcaption></figure>)}

@@ -83,22 +83,22 @@ export default function VerificationForm({ role }) {
   const banner = {
     'Not Submitted': [
       Info,
-      'bg-stone-100 text-stone-800',
+      'bg-stone-100 text-stone-800 dark:bg-stone-700 dark:text-stone-200',
       'Submit your details to start receiving jobs.',
     ],
     'Pending Review': [
       Clock,
-      'bg-sand text-amber-950',
+      'bg-sand text-amber-950 dark:text-amber-100',
       'Your documents are with our team. This usually takes a short while.',
     ],
     Verified: [
       ShieldCheck,
-      'bg-emerald-50 text-emerald-900',
+      'bg-emerald-50 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200',
       'You are verified. You can accept jobs.',
     ],
     Rejected: [
       XCircle,
-      'bg-red-50 text-red-800',
+      'bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300',
       `Rejected${v.note ? ': ' + v.note : '.'} Please fix the issue and submit again.`,
     ],
   }[verificationStatus];
@@ -123,10 +123,10 @@ export default function VerificationForm({ role }) {
               <Field label="Vehicle type"><Select disabled={locked} value={f.vehicleType} onChange={set('vehicleType')}>{['Suzuki Pickup', 'Mazda', 'Shehzore', 'Truck'].map((t) => <option key={t}>{t}</option>)}</Select></Field>
             </>
           )}
-          {role === 'worker' && <div><ImageInput label="Selfie" value={f.selfie} onChange={(x) => !locked && setF({ ...f, selfie: x })} onError={toast.error} />{e.selfie && <p role="alert" className="mt-1 text-xs font-bold text-red-700">{e.selfie}</p>}</div>}
-          <div><ImageInput label="CNIC front" value={f.cnicFront} onChange={(x) => !locked && setF({ ...f, cnicFront: x })} onError={toast.error} />{e.cnicFront && <p role="alert" className="mt-1 text-xs font-bold text-red-700">{e.cnicFront}</p>}</div>
-          <div><ImageInput label="CNIC back" value={f.cnicBack} onChange={(x) => !locked && setF({ ...f, cnicBack: x })} onError={toast.error} />{e.cnicBack && <p role="alert" className="mt-1 text-xs font-bold text-red-700">{e.cnicBack}</p>}</div>
-          {role === 'driver' && <div><ImageInput label="Vehicle photo" value={f.vehiclePhotos} onChange={(x) => !locked && setF({ ...f, vehiclePhotos: x })} onError={toast.error} />{e.vehiclePhotos && <p role="alert" className="mt-1 text-xs font-bold text-red-700">{e.vehiclePhotos}</p>}</div>}
+          {role === 'worker' && <div><ImageInput label="Selfie" value={f.selfie} onChange={(x) => !locked && setF({ ...f, selfie: x })} onError={toast.error} />{e.selfie && <p role="alert" className="mt-1 text-xs font-bold text-red-700 dark:text-red-400">{e.selfie}</p>}</div>}
+          <div><ImageInput label="CNIC front" value={f.cnicFront} onChange={(x) => !locked && setF({ ...f, cnicFront: x })} onError={toast.error} />{e.cnicFront && <p role="alert" className="mt-1 text-xs font-bold text-red-700 dark:text-red-400">{e.cnicFront}</p>}</div>
+          <div><ImageInput label="CNIC back" value={f.cnicBack} onChange={(x) => !locked && setF({ ...f, cnicBack: x })} onError={toast.error} />{e.cnicBack && <p role="alert" className="mt-1 text-xs font-bold text-red-700 dark:text-red-400">{e.cnicBack}</p>}</div>
+          {role === 'driver' && <div><ImageInput label="Vehicle photo" value={f.vehiclePhotos} onChange={(x) => !locked && setF({ ...f, vehiclePhotos: x })} onError={toast.error} />{e.vehiclePhotos && <p role="alert" className="mt-1 text-xs font-bold text-red-700 dark:text-red-400">{e.vehiclePhotos}</p>}</div>}
           <div className="sm:col-span-2"><Button type="submit" disabled={locked || busy}>{busy ? 'Submitting...' : verificationStatus === 'Rejected' ? 'Resubmit for review' : 'Submit for review'}</Button></div>
         </form>
       </Card>

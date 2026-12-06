@@ -16,7 +16,7 @@ export const AuthShell = ({ title, sub, children, note = true }) => (
       </div>
       {children}
       {note && (
-        <p className="mt-4 flex gap-2 rounded-2xl bg-sand p-3 text-xs text-amber-950">
+        <p className="mt-4 flex gap-2 rounded-2xl bg-sand p-3 text-xs text-amber-950 dark:text-amber-100">
           <Info size={16} className="shrink-0" /> Beta version: your account
           is saved on our server.
         </p>
@@ -67,7 +67,7 @@ export function Login() {
             />
           </Field>
           {err && (
-            <p role="alert" className="text-sm font-bold text-red-700">
+            <p role="alert" className="text-sm font-bold text-red-700 dark:text-red-400">
               {err}
             </p>
           )}
@@ -160,7 +160,7 @@ export function ResetPassword() {
     return (
       <AuthShell title="Reset your password" sub="" note={false}>
         <Card>
-          <p className="text-sm font-bold text-red-700">This reset link is missing or invalid.</p>
+          <p className="text-sm font-bold text-red-700 dark:text-red-400">This reset link is missing or invalid.</p>
           <p className="mt-4 text-center text-sm">
             <Link className="font-bold text-brand" to="/forgot-password">
               Request a new one
@@ -241,7 +241,7 @@ export function Signup() {
                   "min-h-[44px] rounded-xl border-2 px-1 text-sm font-bold transition",
                   f.role === v
                     ? "border-brand bg-mint text-deep"
-                    : "border-line bg-white",
+                    : "border-line bg-surface",
                 )}
               >
                 {ROLE_LABEL[v]}

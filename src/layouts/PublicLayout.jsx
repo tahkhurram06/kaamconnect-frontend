@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Facebook, Instagram, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Menu, X, ChevronDown, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Sun, Moon } from 'lucide-react';
 import { useApp, ROLE_HOME } from '../context/AppContext.jsx';
+import { useUI } from '../context/UIContext.jsx';
 import { Logo, cx } from '../components/ui.jsx';
 import { SITE } from '../data/site.js';
 
@@ -9,6 +10,7 @@ const LINKS = [['/services', 'Services'], ['/how-it-works', 'How It Works'], ['/
 
 export default function PublicLayout() {
   const { user } = useApp();
+  const { theme, toggleTheme } = useUI();
   const [open, setOpen] = useState(false);
   const [book, setBook] = useState(false);
   const bookRef = useRef(null);
@@ -30,7 +32,7 @@ export default function PublicLayout() {
             <div className="relative" ref={bookRef}>
               <button onClick={() => setBook(!book)} aria-expanded={book} className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold hover:bg-mint">Book <ChevronDown size={14} /></button>
               {book && (
-                <div className="anim-pop absolute left-0 top-11 w-48 rounded-2xl bg-white p-2 shadow-xl">
+                <div className="anim-pop absolute left-0 top-11 w-48 rounded-2xl bg-surface p-2 shadow-xl">
                   <Link className="block rounded-xl px-3 py-2 text-sm font-bold hover:bg-mint" to="/customer/book">Full house shifting</Link>
                   <Link className="block rounded-xl px-3 py-2 text-sm font-bold hover:bg-mint" to="/labour-booking">Labour booking</Link>
                   <Link className="block rounded-xl px-3 py-2 text-sm font-bold hover:bg-mint" to="/transport-booking">Transport booking</Link>
@@ -40,9 +42,13 @@ export default function PublicLayout() {
             {LINKS.map(([to, t]) => <NavLink key={to} to={to} className={lk}>{t}</NavLink>)}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
+            <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} className="grid h-11 w-11 place-items-center rounded-xl hover:bg-mint">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
             {user ? <Link to={ROLE_HOME[user.role]} className="btn btn-primary">Dashboard</Link> : (<><Link to="/login" className="btn btn-ghost">Log in</Link><Link to="/signup" className="btn btn-primary">Sign up</Link></>)}
           </div>
-          <button className="grid h-11 w-11 place-items-center rounded-xl hover:bg-mint lg:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} className="grid h-11 w-11 place-items-center rounded-xl hover:bg-mint">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
+            <button className="grid h-11 w-11 place-items-center rounded-xl hover:bg-mint" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+          </div>
         </div>
         {open && (
           <div className="anim-pop border-t border-line bg-paper px-4 pb-4 lg:hidden">

@@ -186,7 +186,7 @@ export default function Home() {
     <>
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
         <div className="anim-up">
-          <span className="inline-flex items-center gap-2 rounded-full bg-sand px-3 py-1 text-xs font-extrabold text-amber-950">
+          <span className="inline-flex items-center gap-2 rounded-full bg-sand px-3 py-1 text-xs font-extrabold text-amber-950 dark:text-amber-100">
             <Sparkles size={14} /> Your Complete House Shifting Partner
           </span>
           <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-deep sm:text-5xl lg:text-6xl">
@@ -261,7 +261,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-surface py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Head
             eyebrow="Services"
