@@ -1,21 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { Search, X, Crosshair, MapPin, Loader2 } from 'lucide-react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { Search, X, Crosshair, MapPin, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from './ui.jsx';
 
 const KARACHI = { lat: 24.8607, lng: 67.0011 };
+const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+if (TOKEN) mapboxgl.accessToken = TOKEN;
 
 async function reverseGeocode(lat, lng) {
-  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+  const r = await fetch(
+    `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${TOKEN}&country=pk`,
+  );
   if (!r.ok) throw new Error('reverse geocode failed');
   const j = await r.json();
-  return j.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  return j.features?.[0]?.place_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }
 
 // Full-screen pin-drop location picker, in the style of ride-hailing apps:
 // the map pans under a fixed center pin, and the address under it is
-// reverse-geocoded live via OpenStreetMap's free Nominatim API.
+// reverse-geocoded live via the Mapbox Geocoding API.
 export default function LocationPicker({ title = 'Pick a location', initial, onConfirm, onClose }) {
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
@@ -26,6 +30,7 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
   const [coords, setCoords] = useState(initial?.coords || KARACHI);
   const [resolving, setResolving] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(!TOKEN);
 
   const resolve = useCallback(async (lat, lng) => {
     setCoords({ lat, lng });
@@ -40,16 +45,25 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
   }, []);
 
   useEffect(() => {
-    const map = L.map(mapElRef.current, { zoomControl: false, attributionControl: true }).setView(
-      [coords.lat, coords.lng],
-      15,
-    );
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-    map.on('movestart', () => setMoving(true));
+    if (!TOKEN) return;
+    const dark = document.documentElement.classList.contains('dark');
+    let map;
+    try {
+      map = new mapboxgl.Map({
+        container: mapElRef.current,
+        style: dark ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/streets-v12',
+        center: [coords.lng, coords.lat],
+        zoom: 15,
+        attributionControl: false,
+      });
+    } catch {
+      setLoadFailed(true);
+      return;
+    }
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }));
+    map.on('error', () => setLoadFailed(true));
+    map.on('dragstart', () => setMoving(true));
     map.on('moveend', () => {
       setMoving(false);
       const c = map.getCenter();
@@ -70,9 +84,10 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
     const t = setTimeout(async () => {
       try {
         const r = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&countrycodes=pk&limit=6`,
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${TOKEN}&country=pk&autocomplete=true&limit=6&proximity=${coords.lng},${coords.lat}`,
         );
-        setSuggestions(r.ok ? await r.json() : []);
+        const j = r.ok ? await r.json() : { features: [] };
+        setSuggestions(j.features || []);
       } catch {
         setSuggestions([]);
       } finally {
@@ -82,8 +97,8 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
     return () => clearTimeout(t);
   }, [query]);
 
-  const flyTo = (lat, lon, label) => {
-    mapRef.current?.flyTo([lat, lon], 16);
+  const flyTo = (lat, lng, label) => {
+    mapRef.current?.flyTo({ center: [lng, lat], zoom: 16 });
     setSuggestions([]);
     setQuery('');
     if (label) setAddress(label);
@@ -93,6 +108,23 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition((pos) => flyTo(pos.coords.latitude, pos.coords.longitude));
   };
+
+  if (loadFailed) {
+    return (
+      <div className="fixed inset-0 z-[70] grid place-items-center bg-paper p-6">
+        <div className="grid max-w-sm gap-3 text-center">
+          <AlertTriangle className="mx-auto text-gold" size={32} />
+          <p className="font-extrabold">Map couldn't load</p>
+          <p className="text-sm text-muted">
+            {TOKEN
+              ? "Something went wrong loading the map. Check your connection and try again."
+              : 'No Mapbox access token is configured for this app.'}
+          </p>
+          <Button onClick={onClose}>Close</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[70] bg-paper">
@@ -121,14 +153,14 @@ export default function LocationPicker({ title = 'Pick a location', initial, onC
           <ul className="mt-2 max-h-64 overflow-y-auto rounded-2xl bg-surface p-1 shadow-xl">
             {searching && <li className="px-3 py-2 text-sm text-muted">Searching...</li>}
             {suggestions.map((s) => (
-              <li key={s.place_id}>
+              <li key={s.id}>
                 <button
                   type="button"
-                  onClick={() => flyTo(+s.lat, +s.lon, s.display_name)}
+                  onClick={() => flyTo(s.center[1], s.center[0], s.place_name)}
                   className="flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-mint"
                 >
                   <MapPin size={15} className="mt-0.5 shrink-0 text-brand" />
-                  <span>{s.display_name}</span>
+                  <span>{s.place_name}</span>
                 </button>
               </li>
             ))}
