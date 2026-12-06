@@ -1,0 +1,46 @@
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
+import { Modal, Button } from '../components/ui.jsx';
+
+const UICtx = createContext(null);
+export const useUI = () => useContext(UICtx);
+
+const ICON = { success: CheckCircle2, error: AlertTriangle, info: Info };
+const TONE = { success: 'bg-brand text-white', error: 'bg-red-700 text-white', info: 'bg-deep text-white' };
+
+export function UIProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const [dlg, setDlg] = useState(null);
+
+  const toast = useMemo(() => {
+    const push = (type, msg) => {
+      const id = Math.random();
+      setToasts((t) => [...t, { id, type, msg }]);
+      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3800);
+    };
+    return { success: (m) => push('success', m), error: (m) => push('error', m), info: (m) => push('info', m) };
+  }, []);
+
+  const confirm = useCallback((o) => new Promise((res) => setDlg({ ...o, res })), []);
+  const close = (v) => { dlg?.res(v); setDlg(null); };
+
+  return (
+    <UICtx.Provider value={{ toast, confirm }}>
+      {children}
+      <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-[92vw] flex-col gap-2">
+        {toasts.map((t) => {
+          const I = ICON[t.type];
+          return (
+            <div key={t.id} role="status" className={`anim-up pointer-events-auto flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ${TONE[t.type]}`}>
+              <I size={18} aria-hidden="true" /> {t.msg}
+            </div>
+          );
+        })}
+      </div>
+      <Modal open={!!dlg} onClose={() => close(false)} title={dlg?.title || 'Are you sure?'}
+        footer={<><Button variant="ghost" onClick={() => close(false)}>Cancel</Button><Button variant={dlg?.danger ? 'danger' : 'primary'} onClick={() => close(true)}>{dlg?.confirmLabel || 'Confirm'}</Button></>}>
+        <p className="text-muted">{dlg?.message}</p>
+      </Modal>
+    </UICtx.Provider>
+  );
+}

@@ -1,0 +1,373 @@
+import { useState, useEffect } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  Clock,
+  MapPin,
+  Phone,
+  Truck,
+  XCircle,
+} from "lucide-react";
+import { useApp } from "../../context/AppContext.jsx";
+import { useUI } from "../../context/UIContext.jsx";
+import ItemTracker from "../../components/ItemTracker.jsx";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Skeleton,
+  StatusBadge,
+  Stars,
+  Textarea,
+  cx,
+} from "../../components/ui.jsx";
+import { fmtDate, fmtTime, pkr } from "../../utils/format.js";
+import useAutoRefresh from "../../hooks/useAutoRefresh.js";
+
+const FLOW = ["Pending", "Confirmed", "Assigned", "In Progress", "Completed"];
+const FLOORS = ["Ground", "1st", "2nd", "3rd", "4th", "5th or higher"];
+const floorLabel = (f) => FLOORS[f] ?? `${f}`;
+const serviceLabel = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+export default function BookingDetails() {
+  const { id } = useParams();
+  const { user, setBookingStatus, addReview, getBookingById } = useApp();
+  const { toast, confirm } = useUI();
+  const nav = useNavigate();
+  const [rate, setRate] = useState({ stars: 5, comment: "" });
+  const [b, setB] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = async (initial = false) => {
+    try {
+      const booking = await getBookingById(id);
+
+      setB(booking);
+      setLoadError(null);
+    } catch (error) {
+      // Only show an error state on the initial request; a background
+      // auto-refresh failure keeps whatever was last loaded on screen.
+      if (initial) {
+        const status = error.response?.status;
+        setLoadError(status === 404 ? "not_found" : status === 403 ? "forbidden" : "network");
+      }
+    } finally {
+      if (initial) {
+        setLoading(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    load(true);
+  }, [id]);
+
+  useAutoRefresh(() => load(false));
+
+  if (loading) return <Skeleton />;
+  if (loadError || !b) {
+    const copy = {
+      not_found: ["Booking not found", "This booking does not exist or was removed."],
+      forbidden: ["You can't view this booking", "This booking belongs to someone else."],
+      network: ["Couldn't load this booking", "Something went wrong talking to the server. Please try again."],
+    }[loadError || "not_found"];
+    return (
+      <EmptyState
+        title={copy[0]}
+        text={copy[1]}
+        action={
+          loadError === "network" ? (
+            <Button onClick={() => { setLoading(true); load(true); }}>Retry</Button>
+          ) : (
+            <Link to="/" className="btn btn-primary">
+              Go home
+            </Link>
+          )
+        }
+      />
+    );
+  }
+
+  const isCustomer = b.customerId === user.id;
+  const cust = b.customer;
+  const workers = b.workers.map((w) => w.worker);
+  const driver = b.driver;
+  const items = b.items || [];
+  const idx = FLOW.indexOf(b.status);
+  const cancellable = ["Pending", "Confirmed"].includes(b.status);
+
+  const cancel = async () => {
+    if (
+      await confirm({
+        title: "Cancel this booking?",
+        message: `${b.id} will be cancelled. This cannot be undone.`,
+        danger: true,
+        confirmLabel: "Cancel booking",
+      })
+    ) {
+      setBusy(true);
+      try {
+        await setBookingStatus(b.id, "Cancelled");
+        toast.info("Booking cancelled.");
+        load();
+      } catch (error) {
+        toast.error(error.response?.data?.message || "Could not cancel this booking.");
+      } finally {
+        setBusy(false);
+      }
+    }
+  };
+
+  const reviewees = [...workers, ...(driver ? [driver] : [])];
+  const rated = (b.reviews || [])
+    .filter((r) => r.fromId === user.id)
+    .map((r) => r.toId);
+
+  const submitReview = async (toId) => {
+    if (rate.comment.trim().length < 5)
+      return toast.error("Write at least 5 characters in your review.");
+    setBusy(true);
+    try {
+      await addReview({ bookingId: b.id, toId, ...rate });
+      setRate({ stars: 5, comment: "" });
+      toast.success("Thanks for your review!");
+      load();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not submit your review.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const nextAdmin = {
+    Pending: "Confirmed",
+    Confirmed: "Assigned",
+    Assigned: "In Progress",
+    "In Progress": "Completed",
+  }[b.status];
+
+  const markNext = async () => {
+    setBusy(true);
+    try {
+      await setBookingStatus(b.id, nextAdmin);
+      toast.success(`Status changed to ${nextAdmin}.`);
+      load();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update this booking.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-6">
+      <button
+        onClick={() => nav(-1)}
+        className="inline-flex items-center gap-1 text-sm font-bold text-brand"
+      >
+        <ArrowLeft size={16} /> Back
+      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold">Booking {b.id}</h1>
+          <p className="text-sm text-muted">
+            {b.houseSize} · created {fmtDate(b.createdAt)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={b.status} />
+          {isCustomer && cancellable && (
+            <Button size="sm" variant="outline" icon={XCircle} disabled={busy} onClick={cancel}>
+              Cancel
+            </Button>
+          )}
+          {user.role === "admin" && nextAdmin && (
+            <Button size="sm" disabled={busy} onClick={markNext}>
+              Mark {nextAdmin}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {b.status === "Cancelled" ? (
+        <Card className="bg-red-50 text-red-800">
+          This booking was cancelled.
+        </Card>
+      ) : (
+        <Card>
+          <ol
+            className="grid grid-cols-5 gap-0.5 text-center text-[10px] font-bold leading-tight sm:gap-1 sm:text-xs"
+            aria-label="Booking progress"
+          >
+            {FLOW.map((s, i) => (
+              <li key={s} className="grid justify-items-center gap-1.5">
+                <span
+                  className={cx(
+                    "grid h-7 w-7 shrink-0 place-items-center rounded-full sm:h-8 sm:w-8",
+                    i < idx || b.status === "Completed"
+                      ? "bg-brand text-white"
+                      : i === idx
+                        ? "anim-pulse bg-gold text-ink"
+                        : "bg-line text-muted",
+                  )}
+                >
+                  {i < idx || b.status === "Completed" ? (
+                    <Check size={15} />
+                  ) : (
+                    i + 1
+                  )}
+                </span>
+                <span className={cx("break-words px-0.5", i <= idx ? "text-ink" : "text-muted")}>
+                  {s}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid content-start gap-6 lg:col-span-2">
+          <Card className="grid gap-3 text-sm">
+            <p className="font-extrabold">Route and schedule</p>
+            <div className="relative h-8 border-b-2 border-dashed border-line">
+              <Truck
+                size={26}
+                className="anim-drive absolute bottom-0 left-0 text-brand"
+                style={{ "--drive": "240px" }}
+              />
+            </div>
+            <p className="flex gap-2">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-brand" />
+              <span>
+                <b>Pickup:</b> {b.pickup} ({floorLabel(b.pickupFloor)} floor)
+              </span>
+            </p>
+            <p className="flex gap-2">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-gold" />
+              <span>
+                <b>Destination:</b> {b.dropoff} ({floorLabel(b.dropFloor)} floor)
+              </span>
+            </p>
+            <p className="flex flex-wrap items-center gap-2">
+              <Calendar size={16} className="text-brand" /> {fmtDate(b.date)}{" "}
+              <Clock size={16} className="ml-2 text-brand" /> {fmtTime(b.time)}{" "}
+              · {b.distanceKm} km
+            </p>
+            <p>
+              <b>Services:</b> {(b.servicesIds || []).map(serviceLabel).join(", ")}
+              {b.femaleOnly ? " · female workers only" : ""}
+            </p>
+          </Card>
+          <section>
+            <h2 className="mb-3 text-lg font-extrabold">
+              Items and QR tracking
+            </h2>
+            <ItemTracker items={items} role={user.role} />
+          </section>
+        </div>
+        <div className="grid content-start gap-6">
+          <Card>
+            <p className="mb-2 font-extrabold">Price estimate</p>
+            <ul className="divide-y divide-line text-sm">
+              <li className="flex justify-between py-2 text-muted">
+                <span>Subtotal</span>
+                <b>{pkr(b.estimateSubtotal)}</b>
+              </li>
+              <li className="flex justify-between py-2 text-muted">
+                <span>Platform fee</span>
+                <b>{pkr(b.estimateFee)}</b>
+              </li>
+              <li className="flex justify-between py-2 text-base font-extrabold">
+                <span>Total</span>
+                <span className="text-brand">{pkr(b.estimateTotal)}</span>
+              </li>
+            </ul>
+            <p className="mt-1 text-xs text-muted">
+              Extra charges need the customer's approval.
+            </p>
+          </Card>
+          <Card className="grid gap-2 text-sm">
+            <p className="font-extrabold">Team</p>
+            {workers.length === 0 && !driver && (
+              <p className="text-muted">
+                No team assigned yet.
+                {b.workersNeeded > 0 && ` ${b.workersNeeded} crew member(s) needed.`}
+              </p>
+            )}
+            {workers.map((w) => (
+              <p key={w.id} className="flex items-center justify-between gap-2">
+                <span>
+                  <b>{w.name}</b> · crew member
+                </span>
+                <a
+                  className="text-brand"
+                  href={`tel:${w.phone}`}
+                  aria-label={`Call ${w.name}`}
+                >
+                  <Phone size={15} />
+                </a>
+              </p>
+            ))}
+            {driver && (
+              <p className="flex items-center justify-between gap-2">
+                <span>
+                  <b>{driver.name}</b> · driver{driver.vehicleType ? ` (${driver.vehicleType})` : ""}
+                </span>
+                <a
+                  className="text-brand"
+                  href={`tel:${driver.phone}`}
+                  aria-label={`Call ${driver.name}`}
+                >
+                  <Phone size={15} />
+                </a>
+              </p>
+            )}
+            {user.role !== "customer" && cust && (
+              <p className="mt-1 border-t border-line pt-2">
+                <b>Customer:</b> {cust.name} · {cust.phone}
+              </p>
+            )}
+          </Card>
+          {isCustomer &&
+            b.status === "Completed" &&
+            reviewees.filter((r) => !rated.includes(r.id)).length > 0 && (
+              <Card className="grid gap-3">
+                <p className="font-extrabold">Rate your team</p>
+                <Stars
+                  value={rate.stars}
+                  onChange={(s) => setRate({ ...rate, stars: s })}
+                  size={26}
+                />
+                <Field label="Your review">
+                  <Textarea
+                    value={rate.comment}
+                    onChange={(e) =>
+                      setRate({ ...rate, comment: e.target.value })
+                    }
+                  />
+                </Field>
+                {reviewees
+                  .filter((r) => !rated.includes(r.id))
+                  .map((r) => (
+                    <Button
+                      key={r.id}
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => submitReview(r.id)}
+                    >
+                      Review {r.name.split(" ")[0]}
+                    </Button>
+                  ))}
+              </Card>
+            )}
+        </div>
+      </div>
+    </div>
+  );
+}
