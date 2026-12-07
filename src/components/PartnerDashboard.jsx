@@ -32,12 +32,12 @@ import {
   area,
   fmtDate,
   fmtTime,
-  initials,
   lastMonths,
   pkr,
 } from "../utils/format.js";
 import { chartTheme } from "../utils/charts.js";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -296,9 +296,7 @@ export default function PartnerDashboard({ role }) {
     <div className="grid gap-6">
       <div className="anim-up flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-deep p-6 text-white">
         <div className="flex items-center gap-4">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-xl font-extrabold text-ink">
-            {initials(user.name)}
-          </span>
+          <Avatar src={user.profileImage} name={user.name} size={64} tone="bg-gold text-ink" />
           <div>
             <h1 className="text-2xl font-extrabold">{user.name}</h1>
             <p className="text-sm text-white/70">

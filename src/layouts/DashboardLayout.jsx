@@ -30,8 +30,8 @@ import {
 } from "lucide-react";
 import { useApp, ROLE_HOME } from "../context/AppContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
-import { Logo, cx } from "../components/ui.jsx";
-import { ROLE_LABEL, ROLE_PLURAL, initials } from "../utils/format.js";
+import { Avatar, Logo, cx } from "../components/ui.jsx";
+import { ROLE_LABEL, ROLE_PLURAL } from "../utils/format.js";
 
 const COMMON = [
   ["/notifications", "Notifications", Bell],
@@ -155,9 +155,7 @@ export default function DashboardLayout() {
               to="/profile"
               className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-mint"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-extrabold text-white">
-                {initials(user.name)}
-              </span>
+              <Avatar src={user.profileImage} name={user.name} size={36} className="text-xs" />
               <span className="hidden text-left text-sm leading-tight sm:block">
                 <b>{user.name}</b>
                 <br />

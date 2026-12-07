@@ -1,10 +1,30 @@
 import { useEffect, useState } from 'react';
 import { X, Search, ChevronLeft, ChevronRight, Inbox, Star, Truck, Package, Boxes, Users, Camera, Eye, EyeOff } from 'lucide-react';
 import { fileToDataUrl } from '../utils/image.js';
+import { initials } from '../utils/format.js';
 import { CustomSelect } from './Pickers.jsx';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
 export const SERVICE_ICON = { loading: Package, unloading: Package, packing: Boxes, unpacking: Boxes, labour: Users, transport: Truck };
+
+// A user's profile photo, falling back to their initials when they haven't set one.
+export function Avatar({ src, name, size = 40, tone = 'bg-brand text-white', className }) {
+  return src ? (
+    <img
+      src={src}
+      alt={name || 'Profile photo'}
+      className={cx('shrink-0 rounded-full object-cover', className)}
+      style={{ width: size, height: size }}
+    />
+  ) : (
+    <span
+      className={cx('grid shrink-0 place-items-center rounded-full font-extrabold', tone, className)}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.35) }}
+    >
+      {initials(name)}
+    </span>
+  );
+}
 
 export function Button({ variant = 'primary', size, icon: Icon, className, children, ...p }) {
   return (

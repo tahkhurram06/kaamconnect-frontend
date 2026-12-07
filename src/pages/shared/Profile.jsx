@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Camera } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
+  Avatar,
   Button,
   Card,
+  cx,
   Field,
   Input,
   StatusBadge,
 } from "../../components/ui.jsx";
 import { CustomSelect } from "../../components/Pickers.jsx";
-import { ROLE_LABEL, initials, validators } from "../../utils/format.js";
+import { ROLE_LABEL, validators } from "../../utils/format.js";
+import { fileToDataUrl } from "../../utils/image.js";
 
 export default function Profile() {
   const { user, updateUser, clearLocalData } = useApp();
@@ -26,6 +29,7 @@ export default function Profile() {
   });
   const [e, setE] = useState({});
   const [busy, setBusy] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const vstatus = user.verification?.status || "Not_Submitted";
   const set = (k) => (ev) => setF({ ...f, [k]: ev.target.value });
   const save = async (ev) => {
@@ -57,6 +61,34 @@ export default function Profile() {
       setBusy(false);
     }
   };
+  const pickPhoto = async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await fileToDataUrl(file, 256);
+      await updateUser(user.id, { profileImage: dataUrl });
+      toast.success("Profile photo updated.");
+    } catch (error) {
+      toast.error(error.message || error.response?.data?.message || "Could not update your photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    setUploadingPhoto(true);
+    try {
+      await updateUser(user.id, { profileImage: null });
+      toast.info("Profile photo removed.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not remove your photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const reset = async () => {
     if (
       await confirm({
@@ -72,9 +104,25 @@ export default function Profile() {
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="flex items-center gap-4">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-brand text-xl font-extrabold text-white">
-          {initials(user.name)}
-        </span>
+        <div className="relative">
+          <Avatar src={user.profileImage} name={user.name} size={64} />
+          <label
+            className={cx(
+              "absolute -bottom-1 -right-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 border-paper bg-brand text-white shadow",
+              uploadingPhoto && "pointer-events-none opacity-60",
+            )}
+            title={user.profileImage ? "Change photo" : "Add photo"}
+          >
+            <Camera size={14} />
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={pickPhoto}
+              disabled={uploadingPhoto}
+            />
+          </label>
+        </div>
         <div>
           <h1 className="text-2xl font-extrabold">{user.name}</h1>
           <p className="text-sm text-muted">
@@ -82,6 +130,16 @@ export default function Profile() {
           </p>
           {user.role !== "customer" && user.role !== "admin" && (
             <StatusBadge status={vstatus.replace("_", " ")} />
+          )}
+          {user.profileImage && (
+            <button
+              type="button"
+              onClick={removePhoto}
+              disabled={uploadingPhoto}
+              className="mt-1 block text-xs text-muted underline hover:text-ink"
+            >
+              Remove photo
+            </button>
           )}
         </div>
       </div>
