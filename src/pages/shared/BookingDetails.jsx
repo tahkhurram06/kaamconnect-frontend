@@ -152,12 +152,10 @@ export default function BookingDetails() {
     }
   };
 
-  const nextAdmin = {
-    Pending: "Confirmed",
-    Confirmed: "Assigned",
-    Assigned: "In Progress",
-    "In Progress": "Completed",
-  }[b.status];
+  // Admins only confirm new bookings and can cancel when something goes
+  // wrong; Assigned/In Progress/Completed should only ever follow from an
+  // actual team assignment and the driver/crew doing the work, not a button.
+  const nextAdmin = b.status === "Pending" ? "Confirmed" : null;
 
   const markNext = async () => {
     setBusy(true);
@@ -212,6 +210,11 @@ export default function BookingDetails() {
           {user.role === "admin" && nextAdmin && (
             <Button size="sm" disabled={busy} onClick={markNext}>
               Mark {nextAdmin}
+            </Button>
+          )}
+          {user.role === "admin" && activeJob && (
+            <Button size="sm" variant="outline" icon={XCircle} disabled={busy} onClick={cancel}>
+              Cancel
             </Button>
           )}
         </div>
