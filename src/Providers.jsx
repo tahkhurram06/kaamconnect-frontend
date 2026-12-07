@@ -1,11 +1,15 @@
 import { Component } from 'react';
+import * as Sentry from '@sentry/react';
 import { AppProvider } from './context/AppContext.jsx';
 import { UIProvider } from './context/UIContext.jsx';
 
 class Boundary extends Component {
   state = { error: null };
   static getDerivedStateFromError(error) { return { error }; }
-  componentDidCatch(e) { console.error('App crashed:', e); }
+  componentDidCatch(e) {
+    console.error('App crashed:', e);
+    Sentry.captureException(e);
+  }
   render() {
     if (!this.state.error) return this.props.children;
     return (
