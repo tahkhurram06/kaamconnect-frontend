@@ -1,24 +1,30 @@
+import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Role from './components/Role.jsx';
+import { Skeleton } from './components/ui.jsx';
 import Home from './pages/public/Home.jsx';
 import { About, HowItWorks, Services, Pricing } from './pages/public/Pages.jsx';
 import { LabourBooking, TransportBooking } from './pages/public/QuickBook.jsx';
-import PlannerPage from './pages/public/PlannerPage.jsx';
 import Contact from './pages/public/Contact.jsx';
 import { Login, Signup, ForgotPassword, ResetPassword } from './pages/public/Auth.jsx';
-import CustomerDashboard from './pages/customer/CustomerDashboard.jsx';
-import BookingFlow from './pages/customer/BookingFlow.jsx';
-import MyBookings from './pages/customer/MyBookings.jsx';
-import QRPage from './pages/customer/QRPage.jsx';
-import WorkerDashboard from './pages/worker/WorkerDashboard.jsx';
-import DriverDashboard from './pages/driver/DriverDashboard.jsx';
-import Admin from './pages/admin/Admin.jsx';
-import BookingDetails from './pages/shared/BookingDetails.jsx';
-import Profile from './pages/shared/Profile.jsx';
-import Notifications from './pages/shared/Notifications.jsx';
-import Help from './pages/shared/Help.jsx';
+
+// Lazy-loaded: these pull in the heavy, role-specific chunks (Mapbox for
+// booking/tracking, Recharts for dashboards) that most visitors never need,
+// so they're split out of the main bundle instead of shipped to everyone.
+const PlannerPage = lazy(() => import('./pages/public/PlannerPage.jsx'));
+const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard.jsx'));
+const BookingFlow = lazy(() => import('./pages/customer/BookingFlow.jsx'));
+const MyBookings = lazy(() => import('./pages/customer/MyBookings.jsx'));
+const QRPage = lazy(() => import('./pages/customer/QRPage.jsx'));
+const WorkerDashboard = lazy(() => import('./pages/worker/WorkerDashboard.jsx'));
+const DriverDashboard = lazy(() => import('./pages/driver/DriverDashboard.jsx'));
+const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
+const BookingDetails = lazy(() => import('./pages/shared/BookingDetails.jsx'));
+const Profile = lazy(() => import('./pages/shared/Profile.jsx'));
+const Notifications = lazy(() => import('./pages/shared/Notifications.jsx'));
+const Help = lazy(() => import('./pages/shared/Help.jsx'));
 
 const NotFound = () => (
   <div className="grid min-h-[60vh] place-items-center px-4 text-center">
@@ -29,6 +35,7 @@ const only = (r, el) => <Role allow={[r]}>{el}</Role>;
 
 export default function App() {
   return (
+    <Suspense fallback={<Skeleton />}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
@@ -61,5 +68,6 @@ export default function App() {
         <Route path="help" element={<Help />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
