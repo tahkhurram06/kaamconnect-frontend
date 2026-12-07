@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  CheckCircle2,
   Clock,
   MapPin,
   Phone,
@@ -229,6 +230,25 @@ export default function BookingDetails() {
               </li>
             ))}
           </ol>
+        </Card>
+      )}
+
+      {b.status === "Completed" && (
+        <Card className="anim-up flex flex-wrap items-center gap-3 bg-mint text-brand">
+          <CheckCircle2 size={28} className="shrink-0" />
+          <div>
+            <p className="font-extrabold">
+              {isCustomer
+                ? "All done! Thanks for choosing KaamConnect."
+                : `${b.id} is complete. Thanks for your work!`}
+            </p>
+            <p className="text-sm">
+              {isCustomer &&
+                (reviewees.filter((r) => !rated.includes(r.id)).length > 0
+                  ? "Let your driver and crew know how it went below."
+                  : "Thanks for rating your team.")}
+            </p>
+          </div>
         </Card>
       )}
 
