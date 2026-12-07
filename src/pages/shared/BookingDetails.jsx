@@ -99,6 +99,8 @@ export default function BookingDetails() {
   const cust = b.customer;
   const workers = b.workers.map((w) => w.worker);
   const driver = b.driver;
+  const needsDriver = (b.servicesIds || []).includes("transport");
+  const activeJob = !["Completed", "Cancelled"].includes(b.status);
   const items = b.items || [];
   const idx = FLOW.indexOf(b.status);
   const cancellable = ["Pending", "Confirmed"].includes(b.status);
@@ -319,11 +321,28 @@ export default function BookingDetails() {
           </Card>
           <Card className="grid gap-2 text-sm">
             <p className="font-extrabold">Team</p>
-            {workers.length === 0 && !driver && (
-              <p className="text-muted">
-                No team assigned yet.
-                {b.workersNeeded > 0 && ` ${b.workersNeeded} crew member(s) needed.`}
+            {activeJob && needsDriver && (
+              <p className="flex items-center gap-2">
+                {driver ? (
+                  <CheckCircle2 size={15} className="shrink-0 text-brand" />
+                ) : (
+                  <Clock size={15} className="shrink-0 text-muted" />
+                )}
+                {driver ? "Driver accepted" : "Waiting for a driver to accept"}
               </p>
+            )}
+            {activeJob && b.workersNeeded > 0 && (
+              <p className="flex items-center gap-2">
+                {workers.length >= b.workersNeeded ? (
+                  <CheckCircle2 size={15} className="shrink-0 text-brand" />
+                ) : (
+                  <Clock size={15} className="shrink-0 text-muted" />
+                )}
+                {workers.length} of {b.workersNeeded} crew member(s) accepted
+              </p>
+            )}
+            {workers.length === 0 && !driver && !needsDriver && b.workersNeeded === 0 && (
+              <p className="text-muted">No team needed for this booking.</p>
             )}
             {workers.map((w) => (
               <p key={w.id} className="flex items-center justify-between gap-2">
