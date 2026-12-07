@@ -7,7 +7,9 @@ import { Badge, Button, EmptyState, Field, ImageInput, Modal, StatusBadge, Texta
 import { fmtDate } from '../utils/format.js';
 
 export const STAGES = ['Not Packed', 'Packed', 'Loaded', 'Delivered'];
-const CAN = { customer: [0, 2], worker: [0, 1], driver: [1, 2], admin: [0, 1, 2] };
+// which stage a role may advance FROM: crew/driver handle packing and
+// loading on-site, the customer only confirms final delivery
+const CAN = { customer: [2], worker: [0, 1], driver: [1, 2], admin: [0, 1, 2] };
 const NEXT_LABEL = ['Mark packed', 'Mark loaded', 'Confirm delivered'];
 
 function ItemCard({ item, role }) {
