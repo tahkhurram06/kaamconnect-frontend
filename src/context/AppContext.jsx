@@ -266,6 +266,11 @@ export function AppProvider({ children }) {
       const res = await API.patch(`/admin/services/${id}`, patch);
       return res.data.service;
     },
+    async addTransport(id, vehicle) {
+      const res = await API.patch(`/bookings/${id}/transport`, { vehicle });
+      return res.data.booking;
+    },
+
     async updateDriverLocation(id, lat, lng) {
       const res = await API.patch(`/bookings/${id}/location`, { lat, lng });
       return res.data.booking;

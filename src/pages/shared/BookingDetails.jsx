@@ -15,6 +15,8 @@ import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import ItemTracker from "../../components/ItemTracker.jsx";
 import LiveTrackingMap from "../../components/LiveTrackingMap.jsx";
+import { CustomSelect } from "../../components/Pickers.jsx";
+import { VEHICLES } from "../../services/pricing.js";
 import {
   Button,
   Card,
@@ -36,7 +38,7 @@ const serviceLabel = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 export default function BookingDetails() {
   const { id } = useParams();
-  const { user, setBookingStatus, addReview, getBookingById } = useApp();
+  const { user, setBookingStatus, addReview, addTransport, getBookingById } = useApp();
   const { toast, confirm } = useUI();
   const nav = useNavigate();
   const [rate, setRate] = useState({ stars: 5, comment: "" });
@@ -44,6 +46,8 @@ export default function BookingDetails() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [vehicle, setVehicle] = useState("");
+  const [addingTransport, setAddingTransport] = useState(false);
 
   const load = async (initial = false) => {
     try {
@@ -165,6 +169,21 @@ export default function BookingDetails() {
       toast.error(error.response?.data?.message || "Could not update this booking.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const doAddTransport = async () => {
+    if (!vehicle) return toast.error("Choose a vehicle first.");
+    setAddingTransport(true);
+    try {
+      await addTransport(b.id, vehicle);
+      toast.success("Transport added. We'll match a driver shortly.");
+      setVehicle("");
+      load();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not add transport.");
+    } finally {
+      setAddingTransport(false);
     }
   };
 
@@ -378,6 +397,26 @@ export default function BookingDetails() {
               </p>
             )}
           </Card>
+          {isCustomer &&
+            !needsDriver &&
+            ["Pending", "Confirmed", "Assigned"].includes(b.status) && (
+              <Card className="grid gap-3 text-sm">
+                <p className="font-extrabold">Need a vehicle too?</p>
+                <p className="text-muted">
+                  Add transport to this booking and we'll match a driver, even
+                  though you only booked crew members.
+                </p>
+                <CustomSelect
+                  value={vehicle}
+                  onChange={setVehicle}
+                  placeholder="Choose a vehicle"
+                  options={VEHICLES.map((v) => ({ value: v.id, label: v.name }))}
+                />
+                <Button disabled={!vehicle || addingTransport} onClick={doAddTransport}>
+                  {addingTransport ? "Adding..." : "Add transport"}
+                </Button>
+              </Card>
+            )}
           {isCustomer &&
             b.status === "Completed" &&
             reviewees.filter((r) => !rated.includes(r.id)).length > 0 && (
