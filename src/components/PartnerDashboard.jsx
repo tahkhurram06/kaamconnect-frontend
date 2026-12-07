@@ -25,6 +25,7 @@ import {
 import { useApp } from "../context/AppContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
 import useAutoRefresh from "../hooks/useAutoRefresh.js";
+import useDriverLocationBroadcast from "../hooks/useDriverLocationBroadcast.js";
 import { partnerPay } from "../services/pricing.js";
 import {
   ROLE_LABEL,
@@ -239,6 +240,10 @@ export default function PartnerDashboard({ role }) {
   // Keeps new/changed jobs visible without a manual reload, same as the customer dashboard.
   useAutoRefresh(refresh);
 
+  const liveJob =
+    role === "driver" ? mine.find((b) => b.status === "In Progress") : null;
+  const { error: locationError } = useDriverLocationBroadcast(liveJob?.id);
+
   if (loading) return <Skeleton />;
   if (loadError) {
     return (
@@ -437,6 +442,14 @@ export default function PartnerDashboard({ role }) {
           {verified && !user.available && (
             <div className="rounded-2xl bg-sand p-4 text-sm text-amber-950 dark:text-amber-100">
               You are marked unavailable. Turn availability on to see new jobs.
+            </div>
+          )}
+          {liveJob && (
+            <div className="flex items-center gap-2 rounded-2xl bg-mint p-4 text-sm font-semibold text-brand">
+              <Truck size={16} />
+              {locationError
+                ? `Live location for ${liveJob.id} unavailable: ${locationError}`
+                : `Sharing your live location with the customer for ${liveJob.id}.`}
             </div>
           )}
           <section>
