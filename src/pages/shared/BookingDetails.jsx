@@ -13,6 +13,7 @@ import {
 import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import ItemTracker from "../../components/ItemTracker.jsx";
+import LiveTrackingMap from "../../components/LiveTrackingMap.jsx";
 import {
   Button,
   Card,
@@ -235,13 +236,17 @@ export default function BookingDetails() {
         <div className="grid content-start gap-6 lg:col-span-2">
           <Card className="grid gap-3 text-sm">
             <p className="font-extrabold">Route and schedule</p>
-            <div className="relative h-8 border-b-2 border-dashed border-line">
-              <Truck
-                size={26}
-                className="anim-drive absolute bottom-0 left-0 text-brand"
-                style={{ "--drive": "240px" }}
-              />
-            </div>
+            {b.status === "In Progress" ? (
+              <LiveTrackingMap pickup={b.pickup} dropoff={b.dropoff} driverLocation={b.driverLocation} />
+            ) : (
+              <div className="relative h-8 border-b-2 border-dashed border-line">
+                <Truck
+                  size={26}
+                  className="anim-drive absolute bottom-0 left-0 text-brand"
+                  style={{ "--drive": "240px" }}
+                />
+              </div>
+            )}
             <p className="flex gap-2">
               <MapPin size={16} className="mt-0.5 shrink-0 text-brand" />
               <span>
