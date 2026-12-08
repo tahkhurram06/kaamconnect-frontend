@@ -28,7 +28,15 @@ export function AppProvider({ children }) {
     if (token) {
       API.get("/auth/me")
         .then((res) => setUser(res.data.user))
-        .catch(() => sessionStorage.removeItem("kc_token"))
+        .catch((err) => {
+          // only an actual auth failure (expired/invalid token, blocked
+          // account) should log the user out — a network blip or a
+          // cold-starting server shouldn't silently delete a valid session
+          const status = err.response?.status;
+          if (status === 401 || status === 403) {
+            sessionStorage.removeItem("kc_token");
+          }
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);

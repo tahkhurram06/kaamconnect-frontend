@@ -15,4 +15,22 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
+// An expired/invalid token (401) or a blocked account (403) leaves every
+// protected page stuck showing its generic error + Retry button forever,
+// since nothing ever tells it to send the user back to login. Handling it
+// here, once, covers every page instead of each one reimplementing it.
+API.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    const status = error.response?.status;
+    const isBlocked = status === 403 && error.response?.data?.message?.includes('blocked');
+    if ((status === 401 || isBlocked) && !window.location.pathname.startsWith('/login')) {
+      sessionStorage.removeItem('kc_token');
+      sessionStorage.setItem('kc_session_expired', '1');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  },
+);
+
 export default API;

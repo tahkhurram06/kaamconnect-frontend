@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Info } from "lucide-react";
 import { useApp, ROLE_HOME } from "../../context/AppContext.jsx";
@@ -33,6 +33,12 @@ export function Login() {
   const [f, setF] = useState({ email: "", password: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("kc_session_expired")) {
+      sessionStorage.removeItem("kc_session_expired");
+      toast.info("Your session expired. Please log in again.");
+    }
+  }, []);
   const submit = async (e) => {
     e.preventDefault();
     if (!validators.email(f.email) || !f.password)

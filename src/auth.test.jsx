@@ -98,10 +98,17 @@ describe('session restore', () => {
 
   it('clears an invalid token and redirects to login', async () => {
     sessionStorage.setItem('kc_token', 'bad-token');
-    API.get.mockRejectedValue(new Error('401'));
+    API.get.mockRejectedValue({ response: { status: 401 } });
     const u = await open('/customer');
     expect(sessionStorage.getItem('kc_token')).toBeNull();
     expect(u.container.textContent).toContain('Welcome back');
+  });
+
+  it('keeps a token on a network/server error instead of logging out', async () => {
+    sessionStorage.setItem('kc_token', 'existing-token');
+    API.get.mockRejectedValue(new Error('Network Error'));
+    await open('/customer');
+    expect(sessionStorage.getItem('kc_token')).toBe('existing-token');
   });
 });
 

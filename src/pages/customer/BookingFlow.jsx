@@ -104,6 +104,7 @@ export default function BookingFlow() {
     try {
       const id = await createBooking({
         pickup: d.pickup, pickupFloor: FLOORS.indexOf(d.pickupFloor), dropoff: d.dropoff, dropFloor: FLOORS.indexOf(d.dropFloor),
+        pickupCoords: d.pickupCoords, dropCoords: d.dropCoords,
         distanceKm: d.distanceKm, houseSize: d.houseSize, femaleOnly: d.femaleOnly,
         date: d.date, time: d.time, services: d.services, vehicle: needsTransport ? p.vehicle.id : null,
         workersNeeded: needsWorkers ? (SIZE_WORKERS[d.houseSize] ?? 3) : 0, inventory,
