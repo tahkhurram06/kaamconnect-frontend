@@ -115,13 +115,16 @@ export default function BookingDetails() {
   const activeJob = !["Completed", "Cancelled"].includes(b.status);
   const items = b.items || [];
   const idx = FLOW.indexOf(b.status);
-  const cancellable = ["Pending", "Confirmed"].includes(b.status);
+  const cancellable = ["Pending", "Confirmed", "Assigned"].includes(b.status);
 
   const cancel = async () => {
     if (
       await confirm({
         title: "Cancel this booking?",
-        message: `${b.id} will be cancelled. This cannot be undone.`,
+        message:
+          isCustomer && b.status === "Assigned"
+            ? `${b.id} will be cancelled. Your driver and crew have already accepted this job and will be notified. This cannot be undone.`
+            : `${b.id} will be cancelled. This cannot be undone.`,
         danger: true,
         confirmLabel: "Cancel booking",
       })
