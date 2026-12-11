@@ -35,10 +35,17 @@ const FLOW = ["Pending", "Confirmed", "Assigned", "In Progress", "Completed"];
 const FLOORS = ["Ground", "1st", "2nd", "3rd", "4th", "5th or higher"];
 const floorLabel = (f) => FLOORS[f] ?? `${f}`;
 const serviceLabel = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const PAYMENT_METHODS = [
+  { value: "Cash", label: "Cash" },
+  { value: "JazzCash", label: "JazzCash" },
+  { value: "Easypaisa", label: "Easypaisa" },
+  { value: "BankTransfer", label: "Bank transfer" },
+];
+const paymentMethodLabel = (v) => PAYMENT_METHODS.find((m) => m.value === v)?.label || v;
 
 export default function BookingDetails() {
   const { id } = useParams();
-  const { user, setBookingStatus, addReview, addTransport, getBookingById } = useApp();
+  const { user, setBookingStatus, addReview, addTransport, getBookingById, markBookingPaid } = useApp();
   const { toast, confirm } = useUI();
   const nav = useNavigate();
   const [rate, setRate] = useState({ stars: 5, comment: "" });
@@ -48,6 +55,7 @@ export default function BookingDetails() {
   const [busy, setBusy] = useState(false);
   const [vehicle, setVehicle] = useState("");
   const [addingTransport, setAddingTransport] = useState(false);
+  const [payMethod, setPayMethod] = useState("");
 
   const load = async (initial = false) => {
     try {
@@ -128,6 +136,27 @@ export default function BookingDetails() {
       } finally {
         setBusy(false);
       }
+    }
+  };
+
+  const isCollector = (driver && driver.id === user.id) || workers.some((w) => w.id === user.id);
+  const canMarkPaid =
+    b.status === "Completed" &&
+    b.paymentStatus !== "Paid" &&
+    (isCollector || user.role === "admin");
+
+  const markPaid = async () => {
+    if (!payMethod) return toast.error("Choose how the customer paid.");
+    setBusy(true);
+    try {
+      await markBookingPaid(b.id, payMethod);
+      toast.success("Payment recorded.");
+      setPayMethod("");
+      load();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not record payment.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -340,6 +369,37 @@ export default function BookingDetails() {
             <p className="mt-1 text-xs text-muted">
               Extra charges need the customer's approval.
             </p>
+          </Card>
+          <Card className="grid gap-2 text-sm">
+            <p className="font-extrabold">Payment</p>
+            {b.paymentStatus === "Paid" ? (
+              <p className="flex items-center gap-2 text-brand">
+                <CheckCircle2 size={15} className="shrink-0" />
+                Paid via {paymentMethodLabel(b.paymentMethod)} · {fmtDate(b.paidAt)}
+              </p>
+            ) : b.status !== "Completed" ? (
+              <p className="text-muted">
+                Collected in person (cash, JazzCash or Easypaisa) once the job is done.
+              </p>
+            ) : canMarkPaid ? (
+              <>
+                <p className="text-muted">Record how the customer paid for this job.</p>
+                <CustomSelect
+                  value={payMethod}
+                  onChange={setPayMethod}
+                  placeholder="Payment method"
+                  options={PAYMENT_METHODS}
+                />
+                <Button size="sm" disabled={busy} onClick={markPaid}>
+                  Mark as paid
+                </Button>
+              </>
+            ) : (
+              <p className="flex items-center gap-2 text-muted">
+                <Clock size={15} className="shrink-0" />
+                Payment pending
+              </p>
+            )}
           </Card>
           <Card className="grid gap-2 text-sm">
             <p className="font-extrabold">Team</p>

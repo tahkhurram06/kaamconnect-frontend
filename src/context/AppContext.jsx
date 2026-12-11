@@ -168,6 +168,11 @@ export function AppProvider({ children }) {
       return res.data.booking;
     },
 
+    async markBookingPaid(id, method) {
+      const res = await API.patch(`/bookings/${id}/payment`, { method });
+      return res.data.booking;
+    },
+
     async assign(id, workers, driverId) {
       const res = await API.post(`/bookings/${id}/assign`, {
         workerIds: workers,
