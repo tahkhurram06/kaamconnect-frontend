@@ -172,11 +172,11 @@ export default function BookingFlow() {
           <ul className="divide-y divide-line">{est.lines.map((l) => <li key={l.label} className="flex justify-between py-2.5 text-sm"><span>{l.label}</span><b>{pkr(l.amount)}</b></li>)}
             <li className="flex justify-between py-2.5 text-sm text-muted"><span>Platform fee ({settings.platformFeePct}%)</span><b>{pkr(est.fee)}</b></li>
             <li className="flex justify-between py-3 text-xl font-extrabold"><span>Estimated total</span><span className="text-brand">{pkr(est.total)}</span></li></ul>
-          <p className="text-xs text-muted">Estimated rates. Our team confirms the final price. Any extra charge needs your approval first.</p>
+          <p className="text-xs text-muted">Estimated rates. Our team confirms your booking before the move, and you pay the crew or driver directly once the job is done.</p>
         </div>)}
         {step === 7 && (<div className="grid gap-3 text-sm">
           {[['From', `${d.pickup} (${d.pickupFloor} floor)`], ['To', `${d.dropoff} (${d.dropFloor} floor)`], ['Distance', `${d.distanceKm} km`], ['House size', d.houseSize], ['Services', d.services.map((s) => services.find((x) => x.id === s)?.name).join(', ')], ...(needsWorkers ? [['Crew', d.femaleOnly ? 'Female crew members only' : 'Any verified crew member']] : []), ['When', `${fmtDate(d.date)} at ${fmtTime(d.time)}`], ['Inventory', `${p.count} items, about ${p.boxes} boxes`], ...(needsTransport ? [['Vehicle', vehicle.name]] : []), ['Estimated total', pkr(est.total)]].map(([k, v]) => <div key={k} className="grid gap-1 border-b border-line pb-2 sm:grid-cols-3"><span className="font-bold text-muted">{k}</span><span className="sm:col-span-2">{v}</span></div>)}
-          <label className="mt-2 flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={agree} onChange={(x) => setAgree(x.target.checked)} /> I understand this is an estimate and the final price is confirmed by KaamConnect.</label>
+          <label className="mt-2 flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={agree} onChange={(x) => setAgree(x.target.checked)} /> I understand this price is an estimate based on the details I entered.</label>
           {e.agree && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.agree}</p>}
         </div>)}
       </Card>

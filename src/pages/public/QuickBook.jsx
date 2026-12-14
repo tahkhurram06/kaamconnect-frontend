@@ -105,7 +105,7 @@ export function LabourBooking() {
             {pkr(e.total)}
           </p>
           <p className="text-xs text-muted">
-            Estimated rate. Final price is confirmed by our team.
+            Estimated rate. Our team confirms your booking before the move.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
@@ -182,7 +182,7 @@ export function TransportBooking() {
             {pkr(sub + fee)}
           </p>
           <p className="text-xs text-muted">
-            Estimated rate. Final price is confirmed by our team.
+            Estimated rate. Our team confirms your booking before the move.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">

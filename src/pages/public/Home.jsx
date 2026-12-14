@@ -114,8 +114,8 @@ const STEPS = [
 const WHY = [
   [
     Lock,
-    "No-surprise pricing",
-    "See the full estimate before you confirm. Extra charges need your approval.",
+    "Clear pricing up front",
+    "See the full estimate before you confirm, and pay the crew only once the job is done.",
   ],
   [
     QrCode,
@@ -140,7 +140,7 @@ const WHY = [
   [
     Smartphone,
     "Easy on any phone",
-    "Simple screens and Roman Urdu friendly wording.",
+    "Simple, mobile-friendly screens with plain, easy wording.",
   ],
 ];
 const FAQ = [
@@ -150,7 +150,7 @@ const FAQ = [
   ],
   [
     "How is the price calculated?",
-    "It uses house size, services, distance and vehicle, with our current rates. The final price is confirmed by our team before your move.",
+    "It uses house size, services, distance and vehicle, with our current rates. Our team confirms your booking before your move, and you pay the crew or driver directly once the job is done.",
   ],
   [
     "Are crew members verified?",

@@ -370,7 +370,7 @@ export default function BookingDetails() {
               </li>
             </ul>
             <p className="mt-1 text-xs text-muted">
-              Extra charges need the customer's approval.
+              Estimate based on the details in this booking.
             </p>
           </Card>
           <Card className="grid gap-2 text-sm">

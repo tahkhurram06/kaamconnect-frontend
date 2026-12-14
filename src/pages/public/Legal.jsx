@@ -187,10 +187,11 @@ export function Terms() {
       <Section title="Bookings and prices">
         <p>
           Prices shown in the app are estimates based on house size, services,
-          distance and vehicle. Our team confirms the final price for your move.
-          Any extra charge beyond the confirmed price should be agreed with you
-          before it becomes payable. The estimate includes the platform fee
-          shown at booking.
+          distance and vehicle, and include the platform fee shown at booking. If
+          the job turns out different from what was booked (for example more
+          items or a longer distance), the price may change. Agree any change
+          with the crew or driver before they start, and contact us if you are
+          unsure.
         </p>
         <p>
           A booking moves through Pending, Confirmed, Assigned, In Progress and

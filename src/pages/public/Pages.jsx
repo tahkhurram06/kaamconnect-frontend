@@ -36,7 +36,7 @@ export function About() {
           [
             Eye,
             "Total transparency",
-            "Prices are shown up front. Extra charges need customer approval.",
+            "Prices are shown up front, and you pay the crew directly once the job is done.",
           ],
         ].map(([I, t, d]) => (
           <Card key={t}>
@@ -194,8 +194,8 @@ export function Pricing() {
   return (
     <Page
       eyebrow="Pricing"
-      title="Clear prices, no surprises"
-      sub="These are estimated rates. The final price is confirmed before your move."
+      title="Clear prices, shown up front"
+      sub="These are estimated rates. Our team confirms your booking before the move."
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -270,8 +270,8 @@ export function Pricing() {
         </Card>
       </div>
       <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-        <CheckCircle2 size={16} className="text-brand" /> Any extra charge
-        during the move needs your approval first.
+        <CheckCircle2 size={16} className="text-brand" /> You pay the crew or
+        driver directly once the job is complete.
       </p>
     </Page>
   );
