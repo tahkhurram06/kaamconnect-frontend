@@ -12,7 +12,7 @@ export default function Role({ allow, children }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  if (!user) return <Navigate to="/login" state={{ from: loc.pathname + loc.search }} replace />;
   if (allow && !allow.includes(user.role)) return <Navigate to={ROLE_HOME[user.role]} replace />;
   return children;
 }

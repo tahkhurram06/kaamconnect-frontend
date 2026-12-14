@@ -371,7 +371,7 @@ export default function Home() {
             Each item gets its own tag. Packers, drivers and you confirm each
             step, so a missing or damaged item is caught early.
           </p>
-          <Link to="/customer/qr" className="btn btn-outline mt-4">
+          <Link to={user ? "/customer/qr" : "/signup"} className="btn btn-outline mt-4">
             See QR inventory <Eye size={16} />
           </Link>
         </div>

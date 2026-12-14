@@ -313,6 +313,10 @@ export function AppProvider({ children }) {
       const res = await API.get("/admin/complaints");
       return res.data.complaints;
     },
+    async getAllMessages() {
+      const res = await API.get("/admin/messages");
+      return res.data.messages;
+    },
     async getDamagedItems() {
       const res = await API.get("/items/damage");
       return res.data.items;

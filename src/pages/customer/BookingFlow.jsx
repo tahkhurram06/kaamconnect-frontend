@@ -43,7 +43,8 @@ export default function BookingFlow() {
   const [d, setD] = useState(() => {
     const mode = q.get('mode');
     const pre = mode === 'labour' ? ['labour', 'loading', 'unloading'] : mode === 'transport' ? ['transport'] : [];
-    return { ...blank, ...(draft || {}), ...(pre.length ? { services: pre } : {}) };
+    const size = q.get('size');
+    return { ...blank, ...(draft || {}), ...(pre.length ? { services: pre } : {}), ...(SIZES.includes(size) ? { houseSize: size } : {}) };
   });
   const [step, setStep] = useState(0);
   const [e, setE] = useState({});

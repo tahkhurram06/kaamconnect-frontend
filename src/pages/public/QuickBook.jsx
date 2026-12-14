@@ -12,7 +12,7 @@ import {
   Skeleton,
 } from "../../components/ui.jsx";
 import { CustomSelect } from "../../components/Pickers.jsx";
-import { VEHICLES } from "../../services/pricing.js";
+import { SIZES, SIZE_WORKERS, VEHICLES, estimate } from "../../services/pricing.js";
 import { pkr } from "../../utils/format.js";
 
 const Shell = ({ eyebrow, title, sub, children }) => (
@@ -57,8 +57,7 @@ const Unavailable = ({ eyebrow, title }) => (
 export function LabourBooking() {
   const { services, settings, error, loading } = usePublicPricing();
   const nav = useNavigate();
-  const [workers, setWorkers] = useState(3);
-  const [days, setDays] = useState(1);
+  const [size, setSize] = useState("2 Bedrooms");
 
   if (loading) return <Skeleton />;
   const labourService = services?.find((s) => s.id === "labour");
@@ -66,59 +65,55 @@ export function LabourBooking() {
     return <Unavailable eyebrow="Labour booking" title="Labour booking unavailable" />;
   }
 
-  const rate = labourService.price;
-  const sub = workers * days * rate;
-  const fee = Math.round((sub * settings.platformFeePct) / 100);
+  // the same services and sizing rules the booking itself applies, so the
+  // price quoted here is the price the customer sees once they continue
+  const e = estimate(
+    { houseSize: size, services: ["labour", "loading", "unloading"] },
+    services,
+    settings,
+  );
 
   return (
     <Shell
       eyebrow="Labour booking"
-      title="Hire verified helpers by the day"
-      sub="Loaders, packers and helpers for house shifting or any daily job."
+      title="Hire verified helpers for your move"
+      sub="Loaders, packers and helpers. Crew size is set by your house size."
     >
       <Card className="grid gap-5 sm:grid-cols-2">
-        <Field label="Number of crew members">
-          <Input
-            type="number"
-            min="1"
-            max="20"
-            value={workers}
-            onChange={(e) =>
-              setWorkers(Math.min(20, Math.max(1, +e.target.value || 1)))
-            }
-          />
+        <Field label="House size">
+          <CustomSelect value={size} onChange={setSize} options={SIZES} />
         </Field>
-        <Field label="Number of days">
-          <Input
-            type="number"
-            min="1"
-            max="14"
-            value={days}
-            onChange={(e) =>
-              setDays(Math.min(14, Math.max(1, +e.target.value || 1)))
-            }
-          />
-        </Field>
+        <p className="self-end pb-3 text-sm text-muted">
+          About {SIZE_WORKERS[size]} crew members for a {size.toLowerCase()}.
+        </p>
         <div className="rounded-2xl bg-mint p-4 sm:col-span-2">
           <p className="flex items-center gap-2 font-extrabold">
             <Users size={18} /> Estimate
           </p>
-          <p className="mt-1 text-sm">
-            {workers} crew member(s) x {days} day(s) x {pkr(rate)} ={" "}
-            <b>{pkr(sub)}</b>
-          </p>
-          <p className="text-sm text-muted">
-            Platform fee ({settings.platformFeePct}%): {pkr(fee)}
+          <ul className="mt-2 grid gap-1 text-sm">
+            {e.lines.map((l) => (
+              <li key={l.label} className="flex justify-between">
+                <span>{l.label}</span>
+                <b>{pkr(l.amount)}</b>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-muted">
+            Platform fee ({settings.platformFeePct}%): {pkr(e.fee)}
           </p>
           <p className="mt-1 text-xl font-extrabold text-brand">
-            {pkr(sub + fee)}
+            {pkr(e.total)}
           </p>
           <p className="text-xs text-muted">
             Estimated rate. Final price is confirmed by our team.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <Button onClick={() => nav("/customer/book?mode=labour")}>
+          <Button
+            onClick={() =>
+              nav(`/customer/book?mode=labour&size=${encodeURIComponent(size)}`)
+            }
+          >
             Continue to booking
           </Button>
           <Link to="/services" className="btn btn-ghost">

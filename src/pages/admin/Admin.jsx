@@ -60,6 +60,7 @@ const TABS = [
   "drivers",
   "bookings",
   "complaints",
+  "messages",
   "damage",
   "services",
   "notify",
@@ -952,6 +953,83 @@ function Complaints() {
   );
 }
 
+function ContactMessages() {
+  const { getAllMessages } = useApp();
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [sel, setSel] = useState(null);
+
+  const refresh = () =>
+    getAllMessages()
+      .then((m) => { setMessages(m); setLoadError(false); })
+      .catch(() => setLoadError(true));
+
+  useEffect(() => {
+    refresh().finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <Skeleton />;
+  if (loadError) {
+    return (
+      <EmptyState
+        title="Couldn't load messages"
+        text="Something went wrong talking to the server. Please try again."
+        action={<Button onClick={() => { setLoading(true); refresh().finally(() => setLoading(false)); }}>Retry</Button>}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <Title sub="Messages sent through the public Contact page.">Contact messages</Title>
+      <DataTable
+        rows={messages}
+        searchKeys={["name", "email", "message"]}
+        onRowClick={setSel}
+        columns={[
+          { key: "name", label: "Name", render: (m) => <b>{m.name}</b> },
+          { key: "email", label: "Email" },
+          {
+            key: "message",
+            label: "Message",
+            render: (m) => (m.message.length > 60 ? `${m.message.slice(0, 60)}...` : m.message),
+          },
+          { key: "createdAt", label: "Date", render: (m) => fmtDate(m.createdAt) },
+        ]}
+        empty="No messages yet"
+      />
+      <Modal
+        open={!!sel}
+        onClose={() => setSel(null)}
+        title={sel ? `Message from ${sel.name}` : ""}
+        footer={
+          sel && (
+            <a
+              className="btn btn-primary btn-sm"
+              href={`mailto:${sel.email}?subject=${encodeURIComponent("Re: your message to KaamConnect")}`}
+            >
+              Reply by email
+            </a>
+          )
+        }
+      >
+        {sel && (
+          <div className="grid gap-2 text-sm">
+            <p>
+              <b>Email:</b> {sel.email}
+            </p>
+            <p>
+              <b>Sent:</b> {fmtDate(sel.createdAt)}
+            </p>
+            <p className="whitespace-pre-wrap rounded-xl bg-mint p-3">{sel.message}</p>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
 function Damage() {
   const { getDamagedItems, updateItem } = useApp();
   const { toast } = useUI();
@@ -1270,6 +1348,7 @@ export default function Admin() {
     drivers: <People role="driver" />,
     bookings: <Bookings />,
     complaints: <Complaints />,
+    messages: <ContactMessages />,
     damage: <Damage />,
     services: <ServicesAdmin />,
     notify: <Notify />,

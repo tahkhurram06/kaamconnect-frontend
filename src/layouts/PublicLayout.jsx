@@ -78,7 +78,7 @@ export default function PublicLayout() {
               </div>
             )}
           </div>
-          <div><p className="mb-3 font-extrabold">Company</p><ul className="grid gap-2 text-sm text-white/70">{[['/about', 'About Us'], ['/how-it-works', 'How It Works'], ['/pricing', 'Pricing'], ['/contact', 'Contact Us'], ['/help', 'Help & Support']].map(([t, l]) => <li key={t}><Link className="hover:text-gold" to={t}>{l}</Link></li>)}</ul></div>
+          <div><p className="mb-3 font-extrabold">Company</p><ul className="grid gap-2 text-sm text-white/70">{[['/about', 'About Us'], ['/how-it-works', 'How It Works'], ['/pricing', 'Pricing'], ['/contact', 'Contact Us'], [user ? '/help' : '/contact', 'Help & Support']].map(([t, l]) => <li key={t}><Link className="hover:text-gold" to={t}>{l}</Link></li>)}</ul></div>
           <div><p className="mb-3 font-extrabold">Services</p><ul className="grid gap-2 text-sm text-white/70">{[['/services', 'All Services'], ['/labour-booking', 'Labour Booking'], ['/transport-booking', 'Transport Booking'], ['/inventory-planner', 'Inventory Planner']].map(([t, l]) => <li key={t}><Link className="hover:text-gold" to={t}>{l}</Link></li>)}</ul></div>
           <div><p className="mb-3 font-extrabold">Contact</p><ul className="grid gap-2 text-sm text-white/70">{SITE.address && <li className="flex gap-2"><MapPin size={16} /> {SITE.address}</li>}{SITE.phone && <li className="flex gap-2"><Phone size={16} /> {SITE.phone}</li>}{SITE.email && <li className="flex gap-2"><Mail size={16} /> {SITE.email}</li>}</ul></div>
         </div>

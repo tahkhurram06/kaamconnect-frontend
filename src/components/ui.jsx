@@ -184,9 +184,11 @@ export const Head = ({ eyebrow, title, sub, center }) => (
   </div>
 );
 
-export function ImageInput({ label, value, onChange, onError }) {
+// documents like the CNIC need to stay legible for the admin reviewing them,
+// so they get a much larger cap than the 480px default used for small previews
+export function ImageInput({ label, value, onChange, onError, max = 1280 }) {
   const pick = async (e) => {
-    try { onChange(await fileToDataUrl(e.target.files[0])); } catch (err) { onError?.(err.message); }
+    try { onChange(await fileToDataUrl(e.target.files[0], max)); } catch (err) { onError?.(err.message); }
     e.target.value = '';
   };
   return (
