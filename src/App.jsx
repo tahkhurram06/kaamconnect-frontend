@@ -8,6 +8,7 @@ import Home from './pages/public/Home.jsx';
 import { About, HowItWorks, Services, Pricing } from './pages/public/Pages.jsx';
 import { LabourBooking, TransportBooking } from './pages/public/QuickBook.jsx';
 import Contact from './pages/public/Contact.jsx';
+import { Privacy, Terms } from './pages/public/Legal.jsx';
 import { Login, Signup, ForgotPassword, ResetPassword } from './pages/public/Auth.jsx';
 
 // Lazy-loaded: these pull in the heavy, role-specific chunks (Mapbox for
@@ -47,6 +48,8 @@ export default function App() {
         <Route path="inventory-planner" element={<PlannerPage />} />
         <Route path="pricing" element={<Pricing />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<Privacy />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
         <Route path="forgot-password" element={<ForgotPassword />} />

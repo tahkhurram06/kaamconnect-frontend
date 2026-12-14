@@ -281,6 +281,11 @@ export function Signup() {
             />
           </Field>
           <Button type="submit" disabled={busy}>{busy ? "Creating account..." : "Create account"}</Button>
+          <p className="text-center text-xs text-muted">
+            By creating an account you agree to our{" "}
+            <Link className="font-bold text-brand" to="/terms">Terms of Service</Link> and{" "}
+            <Link className="font-bold text-brand" to="/privacy">Privacy Policy</Link>.
+          </p>
         </form>
         <p className="mt-4 text-center text-sm">
           Already registered?{" "}
