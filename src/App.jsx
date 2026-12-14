@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import Role from './components/Role.jsx';
@@ -34,9 +34,37 @@ const NotFound = () => (
 );
 const only = (r, el) => <Role allow={[r]}>{el}</Role>;
 
+const DEFAULT_TITLE = 'KaamConnect | Your Complete House Shifting Partner';
+const TITLES = {
+  '/about': 'About', '/how-it-works': 'How It Works', '/services': 'Services', '/pricing': 'Pricing',
+  '/inventory-planner': 'Inventory Planner', '/labour-booking': 'Labour Booking', '/transport-booking': 'Transport Booking',
+  '/contact': 'Contact', '/login': 'Log in', '/signup': 'Sign up', '/forgot-password': 'Forgot password',
+  '/reset-password': 'Reset password', '/terms': 'Terms of Service', '/privacy': 'Privacy Policy',
+  '/customer': 'Dashboard', '/customer/book': 'New booking', '/customer/bookings': 'My bookings', '/customer/qr': 'QR inventory',
+  '/worker': 'Dashboard', '/driver': 'Dashboard', '/profile': 'Profile', '/notifications': 'Notifications', '/help': 'Help & Support',
+};
+const titleFor = (path) => {
+  if (path === '/') return DEFAULT_TITLE;
+  if (path.startsWith('/booking/')) return 'Booking | KaamConnect';
+  if (path.startsWith('/admin/')) {
+    const tab = path.split('/')[2];
+    return `Admin: ${tab.charAt(0).toUpperCase() + tab.slice(1)} | KaamConnect`;
+  }
+  const t = TITLES[path.replace(/\/$/, '')];
+  return t ? `${t} | KaamConnect` : 'Page not found | KaamConnect';
+};
+// every page used to share one browser-tab title, which made tabs, history
+// and bookmarks indistinguishable
+function PageTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => { document.title = titleFor(pathname); }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<Skeleton />}>
+    <PageTitle />
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />

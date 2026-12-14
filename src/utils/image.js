@@ -1,4 +1,4 @@
-// Reads an image file and shrinks it so LocalStorage does not fill up.
+// Reads an image file and shrinks it so the base64 string stays small enough to upload.
 export function fileToDataUrl(file, max = 480) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));

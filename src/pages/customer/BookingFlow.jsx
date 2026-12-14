@@ -8,14 +8,14 @@ import InventoryPlanner from '../../components/InventoryPlanner.jsx';
 import LocationPicker from '../../components/LocationPicker.jsx';
 import { DatePicker, CustomSelect } from '../../components/Pickers.jsx';
 import { Button, Card, Field, Input, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
-import { SIZES, SIZE_WORKERS, estimate } from '../../services/pricing.js';
+import { SIZES, SIZE_WORKERS, VEHICLES, estimate } from '../../services/pricing.js';
 import { plan } from '../../services/planner.js';
 import { fmtDate, fmtTime, haversineKm, isoDay, pad, pkr } from '../../utils/format.js';
 
 const STEPS = ['Pickup', 'Destination', 'House size', 'Services', 'Date & time', 'Inventory', 'Price', 'Review'];
 const FLOORS = ['Ground', '1st', '2nd', '3rd', '4th', '5th or higher'];
 const TIMES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-const blank = { pickup: '', pickupCoords: null, pickupFloor: 'Ground', dropoff: '', dropCoords: null, dropFloor: 'Ground', distanceKm: 10, houseSize: '', services: [], femaleOnly: false, date: '', time: '' };
+const blank = { pickup: '', pickupCoords: null, pickupFloor: 'Ground', dropoff: '', dropCoords: null, dropFloor: 'Ground', distanceKm: 10, houseSize: '', services: [], femaleOnly: false, date: '', time: '', vehicle: null };
 
 export default function BookingFlow() {
   const { user, createBooking, getServices, getSettings } = useApp();
@@ -44,7 +44,10 @@ export default function BookingFlow() {
     const mode = q.get('mode');
     const pre = mode === 'labour' ? ['labour', 'loading', 'unloading'] : mode === 'transport' ? ['transport'] : [];
     const size = q.get('size');
-    return { ...blank, ...(draft || {}), ...(pre.length ? { services: pre } : {}), ...(SIZES.includes(size) ? { houseSize: size } : {}) };
+    // a vehicle and distance picked on the transport quote page carry into the booking
+    const vehicle = VEHICLES.some((v) => v.id === q.get('vehicle')) ? q.get('vehicle') : null;
+    const km = Math.round(+q.get('km'));
+    return { ...blank, ...(draft || {}), ...(pre.length ? { services: pre } : {}), ...(SIZES.includes(size) ? { houseSize: size } : {}), ...(vehicle ? { vehicle } : {}), ...(km >= 1 && km <= 1500 ? { distanceKm: km } : {}) };
   });
   const [step, setStep] = useState(0);
   const [e, setE] = useState({});
@@ -62,7 +65,9 @@ export default function BookingFlow() {
     setPicking(null);
   };
   const p = plan(inventory);
-  const est = estimate({ ...d, vehicle: p.vehicle.id }, services, settings);
+  const vehicleId = d.vehicle || p.vehicle.id;
+  const vehicle = VEHICLES.find((v) => v.id === vehicleId) || p.vehicle;
+  const est = estimate({ ...d, vehicle: vehicleId }, services, settings);
   const active = services.filter((s) => s.active);
   const needsTransport = d.services.includes('transport');
   const needsWorkers = d.services.some((s) => ['labour', 'loading', 'unloading', 'packing', 'unpacking'].includes(s));
@@ -107,7 +112,7 @@ export default function BookingFlow() {
         pickup: d.pickup, pickupFloor: FLOORS.indexOf(d.pickupFloor), dropoff: d.dropoff, dropFloor: FLOORS.indexOf(d.dropFloor),
         pickupCoords: d.pickupCoords, dropCoords: d.dropCoords,
         distanceKm: d.distanceKm, houseSize: d.houseSize, femaleOnly: d.femaleOnly,
-        date: d.date, time: d.time, services: d.services, vehicle: needsTransport ? p.vehicle.id : null,
+        date: d.date, time: d.time, services: d.services, vehicle: needsTransport ? vehicleId : null,
         workersNeeded: needsWorkers ? (SIZE_WORKERS[d.houseSize] ?? 3) : 0, inventory,
       });
       setDraft(null); setInventory([]);
@@ -163,14 +168,14 @@ export default function BookingFlow() {
           {!needsInventory && <p className="text-xs text-muted">Optional for this booking — add items only if you'd like QR tracking.</p>}
           <InventoryPlanner value={inventory} onChange={setInventory} showChecklist={false} />{e.inventory && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.inventory}</p>}</div>)}
         {step === 6 && (<div className="grid gap-4">
-          {needsTransport && <p className="flex items-center gap-2 rounded-2xl bg-mint p-3 text-sm font-semibold"><Truck size={18} className="text-brand" /> Suggested vehicle from your inventory: {p.vehicle.name}</p>}
+          {needsTransport && <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-mint p-3 text-sm font-semibold"><Truck size={18} className="text-brand" />{d.vehicle ? `Vehicle you chose: ${vehicle.name}` : `Suggested vehicle from your inventory: ${vehicle.name}`}{d.vehicle && d.vehicle !== p.vehicle.id && <>{' '}<span className="font-normal text-muted">Your inventory suggests {p.vehicle.name}.</span> <button type="button" className="font-bold text-brand underline" onClick={() => set('vehicle', null)}>Use suggested</button></>}</p>}
           <ul className="divide-y divide-line">{est.lines.map((l) => <li key={l.label} className="flex justify-between py-2.5 text-sm"><span>{l.label}</span><b>{pkr(l.amount)}</b></li>)}
             <li className="flex justify-between py-2.5 text-sm text-muted"><span>Platform fee ({settings.platformFeePct}%)</span><b>{pkr(est.fee)}</b></li>
             <li className="flex justify-between py-3 text-xl font-extrabold"><span>Estimated total</span><span className="text-brand">{pkr(est.total)}</span></li></ul>
           <p className="text-xs text-muted">Estimated rates. Our team confirms the final price. Any extra charge needs your approval first.</p>
         </div>)}
         {step === 7 && (<div className="grid gap-3 text-sm">
-          {[['From', `${d.pickup} (${d.pickupFloor} floor)`], ['To', `${d.dropoff} (${d.dropFloor} floor)`], ['Distance', `${d.distanceKm} km`], ['House size', d.houseSize], ['Services', d.services.map((s) => services.find((x) => x.id === s)?.name).join(', ')], ...(needsWorkers ? [['Crew', d.femaleOnly ? 'Female crew members only' : 'Any verified crew member']] : []), ['When', `${fmtDate(d.date)} at ${fmtTime(d.time)}`], ['Inventory', `${p.count} items, about ${p.boxes} boxes`], ...(needsTransport ? [['Vehicle', p.vehicle.name]] : []), ['Estimated total', pkr(est.total)]].map(([k, v]) => <div key={k} className="grid gap-1 border-b border-line pb-2 sm:grid-cols-3"><span className="font-bold text-muted">{k}</span><span className="sm:col-span-2">{v}</span></div>)}
+          {[['From', `${d.pickup} (${d.pickupFloor} floor)`], ['To', `${d.dropoff} (${d.dropFloor} floor)`], ['Distance', `${d.distanceKm} km`], ['House size', d.houseSize], ['Services', d.services.map((s) => services.find((x) => x.id === s)?.name).join(', ')], ...(needsWorkers ? [['Crew', d.femaleOnly ? 'Female crew members only' : 'Any verified crew member']] : []), ['When', `${fmtDate(d.date)} at ${fmtTime(d.time)}`], ['Inventory', `${p.count} items, about ${p.boxes} boxes`], ...(needsTransport ? [['Vehicle', vehicle.name]] : []), ['Estimated total', pkr(est.total)]].map(([k, v]) => <div key={k} className="grid gap-1 border-b border-line pb-2 sm:grid-cols-3"><span className="font-bold text-muted">{k}</span><span className="sm:col-span-2">{v}</span></div>)}
           <label className="mt-2 flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={agree} onChange={(x) => setAgree(x.target.checked)} /> I understand this is an estimate and the final price is confirmed by KaamConnect.</label>
           {e.agree && <p role="alert" className="text-xs font-bold text-red-700 dark:text-red-400">{e.agree}</p>}
         </div>)}

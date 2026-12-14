@@ -186,7 +186,7 @@ export function TransportBooking() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <Button onClick={() => nav("/customer/book?mode=transport")}>
+          <Button onClick={() => nav(`/customer/book?mode=transport&vehicle=${veh}&km=${km}`)}>
             Continue to booking
           </Button>
           <Link to="/inventory-planner" className="btn btn-ghost">
