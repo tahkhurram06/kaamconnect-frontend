@@ -13,7 +13,12 @@ export const fmtTime = (t) => {
   const [h, m] = t.split(':').map(Number);
   return `${((h + 11) % 12) + 1}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
 };
-export const daysUntil = (d) => Math.ceil((new Date(d) - new Date(isoDay(0))) / 86400000);
+export const TIME_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+export const nowHM = () => {
+  const n = new Date();
+  return `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+};
+export const daysUntil =(d) => Math.ceil((new Date(d) - new Date(isoDay(0))) / 86400000);
 export const initials = (name = '') => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 export const area = (addr = '') => addr.split(',')[0];
 // straight-line (as-the-crow-flies) distance between two map points, used as a

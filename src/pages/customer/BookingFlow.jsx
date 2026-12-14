@@ -10,11 +10,10 @@ import { DatePicker, CustomSelect } from '../../components/Pickers.jsx';
 import { Button, Card, Field, Input, SERVICE_ICON, Textarea, cx } from '../../components/ui.jsx';
 import { SIZES, SIZE_WORKERS, VEHICLES, estimate } from '../../services/pricing.js';
 import { plan } from '../../services/planner.js';
-import { fmtDate, fmtTime, haversineKm, isoDay, pad, pkr } from '../../utils/format.js';
+import { TIME_SLOTS, fmtDate, fmtTime, haversineKm, isoDay, nowHM, pkr } from '../../utils/format.js';
 
 const STEPS = ['Pickup', 'Destination', 'House size', 'Services', 'Date & time', 'Inventory', 'Price', 'Review'];
 const FLOORS = ['Ground', '1st', '2nd', '3rd', '4th', '5th or higher'];
-const TIMES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
 const blank = { pickup: '', pickupCoords: null, pickupFloor: 'Ground', dropoff: '', dropCoords: null, dropFloor: 'Ground', distanceKm: 10, houseSize: '', services: [], femaleOnly: false, date: '', time: '', vehicle: null };
 
 export default function BookingFlow() {
@@ -74,7 +73,6 @@ export default function BookingFlow() {
   // a pure labour or pure transport booking never touches individual items,
   // so don't force the customer through the QR inventory step for those
   const needsInventory = d.services.some((s) => ['loading', 'unloading', 'packing', 'unpacking'].includes(s));
-  const nowHM = () => { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
 
   useEffect(() => {
     getServices().then(setServices);
@@ -162,7 +160,7 @@ export default function BookingFlow() {
         </div>)}
         {step === 4 && (<div className="grid gap-4 sm:grid-cols-2">
           <Field label="Moving date" error={e.date}><DatePicker min={isoDay(0)} value={d.date} onChange={(v) => set('date', v)} placeholder="Pick a date" /></Field>
-          <Field label="Start time" error={e.time}><CustomSelect icon={Clock} value={d.time} onChange={(v) => set('time', v)} placeholder="Select time" options={TIMES.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => ({ value: t, label: fmtTime(t) }))} /></Field>
+          <Field label="Start time" error={e.time}><CustomSelect icon={Clock} value={d.time} onChange={(v) => set('time', v)} placeholder="Select time" options={TIME_SLOTS.filter((t) => d.date !== isoDay(0) || t > nowHM()).map((t) => ({ value: t, label: fmtTime(t) }))} /></Field>
         </div>)}
         {step === 5 && (<div className="grid gap-3">
           {!needsInventory && <p className="text-xs text-muted">Optional for this booking — add items only if you'd like QR tracking.</p>}

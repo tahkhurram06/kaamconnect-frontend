@@ -85,7 +85,9 @@ export function PasswordInput({ className, ...p }) {
 export const Select = ({ className, children, ...p }) => <select className={cx('input', className)} {...p}>{children}</select>;
 export const Textarea = ({ className, ...p }) => <textarea className={cx('input', className)} {...p} />;
 
-export function Modal({ open, onClose, title, children, footer, wide }) {
+// popups: let dropdowns and calendars inside extend past the panel instead of
+// being clipped by its scroll area; only for short content.
+export function Modal({ open, onClose, title, children, footer, wide, popups }) {
   useEffect(() => {
     if (!open) return;
     const h = (e) => e.key === 'Escape' && onClose();
@@ -95,7 +97,7 @@ export function Modal({ open, onClose, title, children, footer, wide }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-deep/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={cx('anim-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cx('anim-pop w-full rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl', popups ? 'overflow-visible' : 'max-h-[92vh] overflow-y-auto', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-extrabold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-mint"><X size={18} /></button>

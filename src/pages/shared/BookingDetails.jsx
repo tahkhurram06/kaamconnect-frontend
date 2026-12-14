@@ -15,20 +15,21 @@ import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import ItemTracker from "../../components/ItemTracker.jsx";
 import LiveTrackingMap from "../../components/LiveTrackingMap.jsx";
-import { CustomSelect } from "../../components/Pickers.jsx";
+import { CustomSelect, DatePicker } from "../../components/Pickers.jsx";
 import { VEHICLES } from "../../services/pricing.js";
 import {
   Button,
   Card,
   EmptyState,
   Field,
+  Modal,
   Skeleton,
   StatusBadge,
   Stars,
   Textarea,
   cx,
 } from "../../components/ui.jsx";
-import { fmtDate, fmtTime, pkr } from "../../utils/format.js";
+import { TIME_SLOTS, fmtDate, fmtTime, isoDay, nowHM, pkr } from "../../utils/format.js";
 import useAutoRefresh from "../../hooks/useAutoRefresh.js";
 
 const FLOW = ["Pending", "Confirmed", "Assigned", "In Progress", "Completed"];
@@ -45,7 +46,7 @@ const paymentMethodLabel = (v) => PAYMENT_METHODS.find((m) => m.value === v)?.la
 
 export default function BookingDetails() {
   const { id } = useParams();
-  const { user, setBookingStatus, addReview, addTransport, getBookingById, markBookingPaid } = useApp();
+  const { user, setBookingStatus, addReview, addTransport, getBookingById, markBookingPaid, rescheduleBooking } = useApp();
   const { toast, confirm } = useUI();
   const nav = useNavigate();
   const [rate, setRate] = useState({ stars: 5, comment: "" });
@@ -56,6 +57,7 @@ export default function BookingDetails() {
   const [vehicle, setVehicle] = useState("");
   const [addingTransport, setAddingTransport] = useState(false);
   const [payMethod, setPayMethod] = useState("");
+  const [moving, setMoving] = useState(null);
 
   const load = async (initial = false) => {
     try {
@@ -139,6 +141,25 @@ export default function BookingDetails() {
       } finally {
         setBusy(false);
       }
+    }
+  };
+
+  const openReschedule = () => setMoving({ date: String(b.date).slice(0, 10), time: b.time || "" });
+  const unchanged = moving && moving.date === String(b.date).slice(0, 10) && moving.time === (b.time || "");
+  const saveReschedule = async () => {
+    if (!moving.date || !moving.time) return toast.error("Pick a new date and time.");
+    if (moving.date < isoDay(0)) return toast.error("The date cannot be in the past.");
+    if (moving.date === isoDay(0) && moving.time <= nowHM()) return toast.error("Pick a time later than now.");
+    setBusy(true);
+    try {
+      await rescheduleBooking(b.id, moving.date, moving.time);
+      toast.success("Booking rescheduled.");
+      setMoving(null);
+      load();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not reschedule this booking.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -235,9 +256,14 @@ export default function BookingDetails() {
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={b.status} />
           {isCustomer && cancellable && (
-            <Button size="sm" variant="outline" icon={XCircle} disabled={busy} onClick={cancel}>
-              Cancel
-            </Button>
+            <>
+              <Button size="sm" variant="outline" icon={Calendar} disabled={busy} onClick={openReschedule}>
+                Reschedule
+              </Button>
+              <Button size="sm" variant="outline" icon={XCircle} disabled={busy} onClick={cancel}>
+                Cancel
+              </Button>
+            </>
           )}
           {user.role === "admin" && nextAdmin && (
             <Button size="sm" disabled={busy} onClick={markNext}>
@@ -517,6 +543,65 @@ export default function BookingDetails() {
             )}
         </div>
       </div>
+
+      <Modal
+        open={!!moving}
+        onClose={() => setMoving(null)}
+        title="Reschedule booking"
+        popups
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setMoving(null)}>
+              Keep current time
+            </Button>
+            <Button size="sm" disabled={busy || unchanged} onClick={saveReschedule}>
+              {busy ? "Saving..." : "Save new time"}
+            </Button>
+          </>
+        }
+      >
+        {moving && (
+          <div className="grid gap-4">
+            <p className="text-sm text-muted">
+              Currently {fmtDate(b.date)} at {fmtTime(b.time)}.
+              {b.status === "Assigned" &&
+                " Your driver and crew have already accepted this job, so they will be told the new time."}
+            </p>
+            <Field label="New date">
+              <DatePicker
+                min={isoDay(0)}
+                value={moving.date}
+                onChange={(v) => setMoving({ ...moving, date: v })}
+                placeholder="Pick a date"
+              />
+            </Field>
+            <Field label="New start time">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {TIME_SLOTS.map((t) => {
+                  const past = moving.date === isoDay(0) && t <= nowHM();
+                  const on = moving.time === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      disabled={past}
+                      aria-pressed={on}
+                      onClick={() => setMoving({ ...moving, time: t })}
+                      className={cx(
+                        "min-h-[40px] rounded-xl border-2 px-2 text-sm font-bold transition",
+                        on ? "border-brand bg-mint text-brand" : "border-line bg-surface hover:border-brand/40",
+                        past && "cursor-not-allowed opacity-40",
+                      )}
+                    >
+                      {fmtTime(t)}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

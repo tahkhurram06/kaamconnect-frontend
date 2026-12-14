@@ -284,6 +284,11 @@ export function AppProvider({ children }) {
       return res.data.booking;
     },
 
+    async rescheduleBooking(id, date, time) {
+      const res = await API.patch(`/bookings/${id}/reschedule`, { date, time });
+      return res.data.booking;
+    },
+
     async updateDriverLocation(id, lat, lng) {
       const res = await API.patch(`/bookings/${id}/location`, { lat, lng });
       return res.data.booking;
