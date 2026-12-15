@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Facebook, Instagram, Twitter, Mail, Phone, MapPin, Sun, Moon } from 'lucide-react';
+import { Menu, X, ChevronDown, Facebook, Instagram, Twitter, Mail, MessageCircle, Phone, MapPin, Sun, Moon } from 'lucide-react';
 import { useApp, ROLE_HOME } from '../context/AppContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
 import { Logo, cx } from '../components/ui.jsx';
@@ -80,7 +80,7 @@ export default function PublicLayout() {
           </div>
           <div><p className="mb-3 font-extrabold">Company</p><ul className="grid gap-2 text-sm text-white/70">{[['/about', 'About Us'], ['/how-it-works', 'How It Works'], ['/pricing', 'Pricing'], ['/contact', 'Contact Us'], [user ? '/help' : '/contact', 'Help & Support'], ['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy']].map(([t, l]) => <li key={l}><Link className="hover:text-gold" to={t}>{l}</Link></li>)}</ul></div>
           <div><p className="mb-3 font-extrabold">Services</p><ul className="grid gap-2 text-sm text-white/70">{[['/services', 'All Services'], ['/labour-booking', 'Labour Booking'], ['/transport-booking', 'Transport Booking'], ['/inventory-planner', 'Inventory Planner']].map(([t, l]) => <li key={t}><Link className="hover:text-gold" to={t}>{l}</Link></li>)}</ul></div>
-          <div><p className="mb-3 font-extrabold">Contact</p><ul className="grid gap-2 text-sm text-white/70">{SITE.address && <li className="flex gap-2"><MapPin size={16} /> {SITE.address}</li>}{SITE.phone && <li className="flex gap-2"><Phone size={16} /> {SITE.phone}</li>}{SITE.email && <li className="flex gap-2"><Mail size={16} /> {SITE.email}</li>}</ul></div>
+          <div><p className="mb-3 font-extrabold">Contact</p><ul className="grid gap-2 text-sm text-white/70">{SITE.address && <li className="flex gap-2"><MapPin size={16} /> {SITE.address}</li>}{SITE.phone && <li className="flex gap-2"><Phone size={16} className="shrink-0" /> <a className="hover:text-gold" href={`tel:${SITE.phone.replace(/-/g, '')}`}>{SITE.phone}</a></li>}{SITE.email && <li className="flex gap-2"><Mail size={16} className="shrink-0" /> <a className="break-all hover:text-gold" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}{SITE.whatsapp && <li className="flex gap-2"><MessageCircle size={16} className="shrink-0" /> <a className="hover:text-gold" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us</a></li>}</ul></div>
         </div>
         <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">© {new Date().getFullYear()} KaamConnect. All rights reserved. Beta version.</div>
       </footer>

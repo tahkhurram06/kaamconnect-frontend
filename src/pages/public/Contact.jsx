@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { Button, Card, Field, Head, Input, Textarea } from '../../components/ui.jsx';
@@ -45,8 +45,13 @@ export default function Contact() {
         </Card>
         <Card className="grid content-start gap-4 text-sm md:col-span-2">
           {SITE.address && <p className="flex gap-3"><MapPin className="shrink-0 text-brand" /> {SITE.address}</p>}
-          {SITE.phone && <p className="flex gap-3"><Phone className="shrink-0 text-brand" /> {SITE.phone}</p>}
-          {SITE.email && <p className="flex gap-3"><Mail className="shrink-0 text-brand" /> {SITE.email}</p>}
+          {SITE.phone && <p className="flex gap-3"><Phone className="shrink-0 text-brand" /> <a className="font-semibold hover:text-brand" href={`tel:${SITE.phone.replace(/-/g, '')}`}>{SITE.phone}</a></p>}
+          {SITE.email && <p className="flex gap-3"><Mail className="shrink-0 text-brand" /> <a className="break-all font-semibold hover:text-brand" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>}
+          {SITE.whatsapp && (
+            <a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hi KaamConnect, I need help with ')}`} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-bold text-white hover:opacity-90">
+              <MessageCircle size={18} /> WhatsApp us
+            </a>
+          )}
           <p className="text-xs text-muted">Send us a message using the form and our team will get back to you.</p>
         </Card>
       </div>

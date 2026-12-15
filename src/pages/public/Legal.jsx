@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Head } from "../../components/ui.jsx";
+import { SITE } from "../../data/site.js";
 
 const UPDATED = "15 December 2026";
 
@@ -32,6 +33,14 @@ const ContactLine = () => (
     <Link to="/contact" className="font-bold text-brand">
       Contact page
     </Link>
+    {SITE.email && (
+      <>
+        {" "}or email{" "}
+        <a href={`mailto:${SITE.email}`} className="font-bold text-brand">
+          {SITE.email}
+        </a>
+      </>
+    )}
     .
   </p>
 );
