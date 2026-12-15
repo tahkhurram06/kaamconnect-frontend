@@ -115,7 +115,7 @@ export function Privacy() {
             "Railway and Vercel: hosting for the server and the website.",
             "Mapbox: map display and address search (the places you search for and pick are sent to Mapbox).",
             "Resend: delivers password-reset emails.",
-            "Twilio and WhatsApp: when enabled, sends booking updates to the phone number on your account as a WhatsApp message. WhatsApp is run by Meta and has its own privacy terms.",
+            "WhatsApp (Meta): when enabled, sends booking updates to the phone number on your account as a WhatsApp message. We share the message text and your phone number with Meta to deliver it. WhatsApp is run by Meta and has its own privacy terms.",
             "Sentry: records technical error reports so we can fix bugs.",
           ]}
         />
