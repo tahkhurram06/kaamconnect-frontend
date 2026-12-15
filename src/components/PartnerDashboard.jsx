@@ -55,7 +55,7 @@ import VerificationForm from "./VerificationForm.jsx";
 import ItemTracker from "./ItemTracker.jsx";
 
 function JobCard({ b, role, mode, onItems, onChanged }) {
-  const { acceptJob, rejectJob, setBookingStatus } = useApp();
+  const { acceptJob, rejectJob, dropJob, setBookingStatus } = useApp();
   const { toast, confirm } = useUI();
   const pay = partnerPay(b, role);
   const [busy, setBusy] = useState(false);
@@ -82,6 +82,27 @@ function JobCard({ b, role, mode, onItems, onChanged }) {
       toast.error(error.response?.data?.message || "Could not decline this job.");
     } finally {
       setBusy(false);
+    }
+  };
+  const doDrop = async () => {
+    if (
+      await confirm({
+        title: "Drop out of this job?",
+        message: `${b.id} will go back to other partners and the customer will be told you can't do it. Please only do this if you really can't make it. You won't be offered this job again.`,
+        danger: true,
+        confirmLabel: "Drop out",
+      })
+    ) {
+      setBusy(true);
+      try {
+        await dropJob(b.id);
+        toast.info("You dropped out of this job.");
+        onChanged();
+      } catch (error) {
+        toast.error(error.response?.data?.message || "Could not drop out of this job.");
+      } finally {
+        setBusy(false);
+      }
     }
   };
   const doStart = async () => {
@@ -179,6 +200,11 @@ function JobCard({ b, role, mode, onItems, onChanged }) {
               >
                 Items
               </Button>
+              {b.status === "Assigned" && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={doDrop}>
+                  Drop out
+                </Button>
+              )}
               {b.status === "Assigned" && (
                 <Button size="sm" disabled={busy} onClick={doStart}>
                   {busy ? "Starting..." : "Start job"}

@@ -190,6 +190,10 @@ export function AppProvider({ children }) {
       await API.post(`/bookings/${id}/decline`);
     },
 
+    async dropJob(id) {
+      await API.post(`/bookings/${id}/drop`);
+    },
+
     async addReview({ bookingId, toId, stars, comment }) {
       await API.post(`/bookings/${bookingId}/reviews`, {
         toId,
