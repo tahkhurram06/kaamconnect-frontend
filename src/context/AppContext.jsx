@@ -67,6 +67,10 @@ export function AppProvider({ children }) {
       setUser(null);
     },
 
+    async deleteAccount(password) {
+      await API.delete("/users/me", { data: { password } });
+    },
+
     async forgotPassword(email) {
       await API.post("/auth/forgot-password", { email });
     },

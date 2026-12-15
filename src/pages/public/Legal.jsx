@@ -125,9 +125,13 @@ export function Privacy() {
         <p>
           We keep your information while your account is active. Booking, complaint
           and damage records may be kept after that where we need them to settle a
-          dispute or keep the service safe. We do not yet have a self-service delete
-          button: to close your account or ask us to remove your data, contact us
-          and we will deal with your request.
+          dispute or keep the service safe. You can delete your account yourself
+          from your Profile page. That removes your name, phone, address, photo,
+          saved addresses and any ID documents you uploaded, and locks the
+          account for good. Finished bookings, reviews and complaints stay in our
+          records without your personal details, because other people's records
+          depend on them. You cannot delete while you have bookings or jobs in
+          progress.
         </p>
       </Section>
 
@@ -145,7 +149,7 @@ export function Privacy() {
         <p>
           You can edit your name, phone, address and photo from your profile, and
           remove saved addresses. You can ask us for a copy of your information, to
-          correct it, or to delete it.
+          correct it, or to delete it (or use the delete button on your Profile page).
         </p>
       </Section>
 

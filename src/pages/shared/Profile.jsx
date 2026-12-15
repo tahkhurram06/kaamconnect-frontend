@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCcw, Camera } from "lucide-react";
+import { RotateCcw, Camera, Trash2 } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
 import {
@@ -9,6 +9,7 @@ import {
   cx,
   Field,
   Input,
+  Modal,
   StatusBadge,
 } from "../../components/ui.jsx";
 import { CustomSelect } from "../../components/Pickers.jsx";
@@ -16,7 +17,7 @@ import { ROLE_LABEL, validators } from "../../utils/format.js";
 import { fileToDataUrl } from "../../utils/image.js";
 
 export default function Profile() {
-  const { user, updateUser, clearLocalData } = useApp();
+  const { user, updateUser, clearLocalData, deleteAccount } = useApp();
   const { toast, confirm } = useUI();
   const [f, setF] = useState({
     name: user.name,
@@ -30,6 +31,7 @@ export default function Profile() {
   const [e, setE] = useState({});
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deleting, setDeleting] = useState(null); // null = closed, otherwise { password, error }
   const vstatus = user.verification?.status || "Not_Submitted";
   const set = (k) => (ev) => setF({ ...f, [k]: ev.target.value });
   const save = async (ev) => {
@@ -86,6 +88,22 @@ export default function Profile() {
       toast.error(error.response?.data?.message || "Could not remove your photo.");
     } finally {
       setUploadingPhoto(false);
+    }
+  };
+
+  const confirmDelete = async (ev) => {
+    ev.preventDefault();
+    if (!deleting.password) return setDeleting({ ...deleting, error: "Enter your password to confirm." });
+    setBusy(true);
+    try {
+      await deleteAccount(deleting.password);
+      clearLocalData(); // clears this browser and returns to the home page
+    } catch (error) {
+      setDeleting({
+        ...deleting,
+        error: error.response?.data?.message || "Could not delete your account. Please try again.",
+      });
+      setBusy(false);
     }
   };
 
@@ -214,6 +232,54 @@ export default function Profile() {
           Log out
         </Button>
       </Card>
+      {user.role !== "admin" && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border border-red-200 dark:border-red-900/40">
+          <div className="max-w-xl">
+            <p className="font-extrabold">Delete my account</p>
+            <p className="text-sm text-muted">
+              Permanently removes your name, phone, address, photo
+              {user.role !== "customer" ? ", ID documents" : ""} and saved
+              addresses. Finished bookings stay in our records without your
+              details. You can't delete while you have bookings or jobs in
+              progress.
+            </p>
+          </div>
+          <Button variant="outline" icon={Trash2} onClick={() => setDeleting({ password: "", error: "" })}>
+            Delete account
+          </Button>
+        </Card>
+      )}
+
+      <Modal
+        open={!!deleting}
+        onClose={() => !busy && setDeleting(null)}
+        title="Delete your account?"
+      >
+        {deleting && (
+          <form onSubmit={confirmDelete} className="grid gap-4">
+            <p className="text-sm text-muted">
+              This cannot be undone. You will be logged out and won't be able to
+              sign in again with this account. Enter your password to confirm.
+            </p>
+            <Field label="Password" error={deleting.error}>
+              <Input
+                type="password"
+                autoComplete="current-password"
+                value={deleting.password}
+                onChange={(ev) => setDeleting({ ...deleting, password: ev.target.value, error: "" })}
+              />
+            </Field>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setDeleting(null)}>
+                Keep my account
+              </Button>
+              <Button type="submit" size="sm" variant="danger" disabled={busy}>
+                {busy ? "Deleting..." : "Delete permanently"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }
