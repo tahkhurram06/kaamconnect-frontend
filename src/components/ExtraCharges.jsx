@@ -81,7 +81,7 @@ export default function ExtraCharges({ booking: b, canRequest, onChanged }) {
         {charges.map((c) => (
           <li key={c.id} className="rounded-xl border border-line p-3">
             <div className="flex items-center justify-between gap-2">
-              <b className="text-base">{pkr(c.amount)}</b>
+              <b className="whitespace-nowrap text-base">{pkr(c.amount)}</b>
               <Badge tone={TONE[c.status]}>{c.status === 'Cancelled' ? 'Withdrawn' : c.status}</Badge>
             </div>
             <p className="mt-1">{c.reason}</p>
