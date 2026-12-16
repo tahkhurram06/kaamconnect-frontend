@@ -33,6 +33,8 @@ export default function Profile() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [deleting, setDeleting] = useState(null); // null = closed, otherwise { password, error }
   const vstatus = user.verification?.status || "Not_Submitted";
+  // a verified partner's gender is fixed (women-only jobs depend on it); the server enforces this too
+  const genderLocked = (user.role === "worker" || user.role === "driver") && vstatus === "Verified";
   const set = (k) => (ev) => setF({ ...f, [k]: ev.target.value });
   const save = async (ev) => {
     ev.preventDefault();
@@ -46,8 +48,8 @@ export default function Profile() {
       name: f.name.trim(),
       phone: f.phone.trim(),
       address: f.address.trim(),
-      gender: f.gender,
     };
+    if (!genderLocked) patch.gender = f.gender;
     if (user.role === "driver") {
       patch.vehicleType = f.vType;
       patch.vehicleReg = f.vReg;
@@ -172,9 +174,10 @@ export default function Profile() {
           <Field label="Email" hint="Email cannot be changed">
             <Input value={user.email} disabled />
           </Field>
-          <Field label="Gender">
+          <Field label="Gender" hint={genderLocked ? "Fixed after verification. Contact support if it is wrong." : undefined}>
             <CustomSelect
               value={f.gender}
+              disabled={genderLocked}
               onChange={(v) => setF({ ...f, gender: v })}
               options={[
                 { value: "", label: "Prefer not to say" },
