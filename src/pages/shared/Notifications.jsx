@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext.jsx';
 import { useUI } from '../../context/UIContext.jsx';
 import { Button, EmptyState, Skeleton, cx } from '../../components/ui.jsx';
 import { fmtDate } from '../../utils/format.js';
+import PushAlerts from '../../components/PushAlerts.jsx';
 
 export default function Notifications() {
   const { getMyNotifications, markRead, markAllRead } = useApp();
@@ -43,6 +44,7 @@ export default function Notifications() {
   return (
     <div className="mx-auto grid max-w-2xl gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Notifications</h1><p className="text-sm text-muted">{unread} unread</p></div><Button variant="outline" size="sm" icon={CheckCheck} disabled={!unread} onClick={onMarkAllRead}>Mark all read</Button></div>
+      <PushAlerts />
       {sorted.length === 0 ? <EmptyState icon={Bell} title="You are all caught up" text="Updates about bookings, jobs and verification appear here." /> : sorted.map((n) => (
         <button key={n.id} onClick={() => onMarkRead(n.id)} className={cx('card anim-up flex gap-3 text-left transition hover:-translate-y-0.5', !n.read && 'ring-2 ring-gold/60')}>
           <span className={cx('mt-1 h-2.5 w-2.5 shrink-0 rounded-full', n.read ? 'bg-line' : 'anim-pulse bg-gold')} />

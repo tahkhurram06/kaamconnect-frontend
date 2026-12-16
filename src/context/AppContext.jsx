@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import API from "../services/api.js";
+import { dropPushOnLogout } from "../services/push.js";
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -63,6 +64,7 @@ export function AppProvider({ children }) {
     },
 
     logout() {
+      dropPushOnLogout(); // before the token is cleared
       sessionStorage.removeItem("kc_token");
       setUser(null);
     },
@@ -366,6 +368,7 @@ export function AppProvider({ children }) {
         localStorage.removeItem("kc_draft_" + user.id);
         localStorage.removeItem("kc_planner_items_" + user.id);
       }
+      dropPushOnLogout();
       sessionStorage.removeItem("kc_token");
       window.location.href = "/";
     },

@@ -53,6 +53,7 @@ import {
 } from "./ui.jsx";
 import VerificationForm from "./VerificationForm.jsx";
 import ItemTracker from "./ItemTracker.jsx";
+import PushAlerts from "./PushAlerts.jsx";
 
 function JobCard({ b, role, mode, onItems, onChanged }) {
   const { acceptJob, rejectJob, dropJob, setBookingStatus } = useApp();
@@ -362,6 +363,7 @@ export default function PartnerDashboard({ role }) {
 
       {tab === "overview" && (
         <div className="grid gap-6">
+          <PushAlerts />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Stat
               icon={Wallet}
