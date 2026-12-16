@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import { useUI } from "../../context/UIContext.jsx";
+import ExtraCharges from "../../components/ExtraCharges.jsx";
 import ItemTracker from "../../components/ItemTracker.jsx";
 import LiveTrackingMap from "../../components/LiveTrackingMap.jsx";
 import { CustomSelect, DatePicker } from "../../components/Pickers.jsx";
@@ -394,11 +395,28 @@ export default function BookingDetails() {
                 <span>Total</span>
                 <span className="text-brand">{pkr(b.estimateTotal)}</span>
               </li>
+              {b.extraTotal > 0 && (
+                <>
+                  <li className="flex justify-between py-2 text-muted">
+                    <span>Approved extra charges</span>
+                    <b>{pkr(b.extraTotal)}</b>
+                  </li>
+                  <li className="flex justify-between py-2 text-base font-extrabold">
+                    <span>Amount due</span>
+                    <span className="text-brand">{pkr(b.amountDue)}</span>
+                  </li>
+                </>
+              )}
             </ul>
             <p className="mt-1 text-xs text-muted">
               Estimate based on the details in this booking.
             </p>
           </Card>
+          <ExtraCharges
+            booking={b}
+            canRequest={isCollector && ["Assigned", "In Progress"].includes(b.status) && b.paymentStatus !== "Paid"}
+            onChanged={load}
+          />
           <Card className="grid gap-2 text-sm">
             <p className="font-extrabold">Payment</p>
             {b.paymentStatus === "Paid" ? (
@@ -412,7 +430,9 @@ export default function BookingDetails() {
               </p>
             ) : canMarkPaid ? (
               <>
-                <p className="text-muted">Record how the customer paid for this job.</p>
+                <p className="text-muted">
+                  Collect <b>{pkr(b.amountDue ?? b.estimateTotal)}</b>, then record how the customer paid.
+                </p>
                 <CustomSelect
                   value={payMethod}
                   onChange={setPayMethod}

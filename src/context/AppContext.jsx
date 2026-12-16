@@ -299,6 +299,15 @@ export function AppProvider({ children }) {
       return res.data.booking;
     },
 
+    // extra charges: the driver/crew ask, the customer approves or declines
+    async requestExtraCharge(id, amount, reason) {
+      await API.post(`/bookings/${id}/extra-charges`, { amount, reason });
+    },
+
+    async respondExtraCharge(id, chargeId, decision) {
+      await API.patch(`/bookings/${id}/extra-charges/${chargeId}`, { decision });
+    },
+
     async updateDriverLocation(id, lat, lng) {
       const res = await API.patch(`/bookings/${id}/location`, { lat, lng });
       return res.data.booking;
